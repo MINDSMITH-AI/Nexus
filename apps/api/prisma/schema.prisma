@@ -1,0 +1,10 @@
+// Models are added per bounded context (see docs/adr/0003-prisma.md). Every tenant table carries
+// workspace_id and project_id; audit tables are append-only. Prisma types stay in infrastructure.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/shared/infrastructure/prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

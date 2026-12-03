@@ -1,0 +1,45 @@
+import { ApiError } from "@nexus/contracts";
+import type { z } from "zod";
+
+const BASE = process.env["NEXT_PUBLIC_API_URL"] ?? "http://127.0.0.1:8787";
+
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The only place the web app calls fetch. Every response is parsed against its contract. */
+export async function getJson<S extends z.ZodType>(
+  path: string,
+  schema: S,
+  signal?: AbortSignal,
+): Promise<z.infer<S>> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { credentials: "include", ...(signal ? { signal } : {}) });
+  } catch {
+    throw new ApiRequestError("Can't reach the API.", 0, "UNREACHABLE");
+  }
+  const body: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = ApiError.safeParse(body);
+    throw new ApiRequestError(
+      err.success ? err.data.error.message : `Request failed (HTTP ${res.status}).`,
+      res.status,
+      err.success ? err.data.error.code : "HTTP",
+    );
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success)
+    throw new ApiRequestError(
+      "The API sent a response Nexus doesn't understand.",
+      res.status,
+      "BAD_RESPONSE",
+    );
+  return parsed.data;
+}
