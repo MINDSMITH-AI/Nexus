@@ -15,7 +15,7 @@ cp .env.example .env
 pnpm --filter @nexus/contracts build
 pnpm --filter @nexus/api dev     # http://127.0.0.1:8787/v1/health
 pnpm --filter @nexus/web dev     # http://localhost:3000
-pnpm verify                      # typecheck + lint + format + architecture rules + tests
+pnpm verify                      # typecheck + lint + format + architecture rules + tests (needs Docker)
 ```
 
 ## Layout
