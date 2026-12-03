@@ -1,5 +1,7 @@
-// Models are added per bounded context (see docs/adr/0003-prisma.md). Every tenant table carries
-// workspace_id and project_id; audit tables are append-only. Prisma types stay in infrastructure.
+// Models belong to bounded contexts (docs/adr/0003-prisma.md). Every tenant table carries workspace_id (and
+// project_id where the data is project-scoped). Prisma types stay in infrastructure. Money is stored as integer
+// micro-dollars (1e-6 USD) so no floating point ever touches a budget. CHECK constraints, partial indexes and the
+// append-only trigger are in the migration SQL.
 generator client {
   provider = "prisma-client"
   output   = "../src/shared/infrastructure/prisma/generated"
@@ -7,4 +9,107 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ── workspaces context ──
+
+model Workspace {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  slug      String   @unique
+  name      String
+  timezone  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  projects Project[]
+  controls GovernanceControls?
+
+  @@map("workspaces")
+}
+
+model Project {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  slug        String
+  name        String
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@unique([workspaceId, slug])
+  @@map("projects")
+}
+
+// ── governance context ──
+
+// One row per workspace: the emergency stop and the daily budget cap.
+model GovernanceControls {
+  workspaceId            String    @id @map("workspace_id") @db.Uuid
+  emergencyStopEngaged   Boolean   @default(false) @map("emergency_stop_engaged")
+  emergencyStopChangedAt DateTime? @map("emergency_stop_changed_at") @db.Timestamptz(6)
+  dailyBudgetMicros      BigInt    @default(20000000) @map("daily_budget_micros")
+  updatedAt              DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@map("governance_controls")
+}
+
+// Reserve-then-settle ledger for every model call and agent run. A row counts as spent from the moment it is
+// reserved (its whole cap) until it settles to the measured cost. source_id has no FK: it lives in another context.
+model SpendEntry {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  projectId       String    @map("project_id") @db.Uuid
+  source          String
+  sourceId        String    @map("source_id") @db.Uuid
+  reservedMicros  BigInt    @map("reserved_micros")
+  costMicros      BigInt?   @map("cost_micros")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt       DateTime? @map("settled_at") @db.Timestamptz(6)
+
+  @@unique([source, sourceId])
+  @@index([workspaceId, createdAt])
+  @@map("spend_entries")
+}
+
+// An approval is bound to the hash of the exact action shown to the approver. subject_id has no FK.
+model Approval {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  projectId   String    @map("project_id") @db.Uuid
+  subjectType String    @map("subject_type")
+  subjectId   String    @map("subject_id") @db.Uuid
+  riskTier    String    @map("risk_tier")
+  status      String
+  action      Json
+  actionHash  String    @map("action_hash")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(6)
+  decidedBy   String?   @map("decided_by")
+  result      Json?
+  error       String?
+
+  @@unique([workspaceId, subjectType, subjectId, actionHash])
+  @@index([workspaceId, status, expiresAt])
+  @@map("approvals")
+}
+
+// Append-only (trigger in the migration): who did what to which resource, and what happened.
+model AuditRecord {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId   String   @map("workspace_id") @db.Uuid
+  occurredAt    DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  actor         String
+  action        String
+  resourceType  String   @map("resource_type")
+  resourceId    String   @map("resource_id")
+  outcome       String
+  correlationId String   @map("correlation_id")
+  metadata      Json     @default("{}")
+
+  @@index([workspaceId, occurredAt])
+  @@index([resourceType, resourceId])
+  @@map("audit_records")
 }

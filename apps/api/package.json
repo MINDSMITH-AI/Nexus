@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "dev": "tsx watch src/main.ts",
+    "dev": "prisma generate && tsx watch src/main.ts",
     "start": "node dist/main.js",
     "typecheck": "prisma generate && tsc -p . --noEmit",
-    "test": "vitest run",
+    "test": "prisma generate && vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "test:unit": "vitest run --project unit"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",
@@ -28,9 +29,11 @@
   },
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
+    "@testcontainers/postgresql": "12.2.2",
     "@types/node": "^24.19.4",
     "@types/pg": "8.23.1",
     "prisma": "7.10.1",
+    "testcontainers": "12.2.2",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
