@@ -4,3 +4,6 @@ dist
 .turbo
 coverage
 pnpm-lock.yaml
+docs/design/*.dc.html
+docs/design/support.js
+docs/product/NEXUS_*.md

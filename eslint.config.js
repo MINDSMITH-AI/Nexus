@@ -11,6 +11,7 @@ export default defineConfig(
       "**/.next/**",
       "**/.turbo/**",
       "**/generated/**",
+      "docs/design/**",
       "**/next-env.d.ts",
     ],
   },

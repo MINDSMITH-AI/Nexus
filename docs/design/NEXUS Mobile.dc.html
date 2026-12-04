@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#f4f6f9}
+.nx{--bg:#f4f6f9;--side:#0d1526;--surface:#ffffff;--sunken:#eef1f5;--line:#dce1e8;--line2:#c0c8d3;--ink:#0f1b33;--ink2:#3a4558;--ink3:#566175;--agent:#1b57c9;--agent-bg:#e6eefd;--human:#a34707;--human-bg:#fdeee0;--human-solid:#cf6410;--ok:#17703f;--ok-bg:#e1f2e7;--bad:#b12f25;--bad-bg:#fbe7e4;--btn:#0f1b33;--btn-fg:#ffffff;--r3:#566175;--r4:#0f1b33;--rfg:#ffffff;--log:#11151b;--log-ink:#d3d9e1;--log-dim:#8b95a3;--shadow:0 1px 2px rgba(20,24,31,.06),0 12px 32px -12px rgba(20,24,31,.25);
+  height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr);background:var(--bg);color:var(--ink);font:400 13.5px/1.45 'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;scrollbar-color:var(--line2) transparent;scrollbar-width:thin}
+.nx[data-theme=dark]{--bg:#0e1115;--side:#080a0e;--surface:#151920;--sunken:#1b2029;--line:#262c36;--line2:#3a424f;--ink:#eceff3;--ink2:#b9c0ca;--ink3:#929ba8;--agent:#85adff;--agent-bg:#16284a;--human:#f3a765;--human-bg:#38230f;--human-solid:#f3a765;--ok:#62cd90;--ok-bg:#112d1d;--bad:#f28b81;--bad-bg:#3a1613;--btn:#eceff3;--btn-fg:#0e1115;--r3:#929ba8;--r4:#eceff3;--rfg:#0e1115;--log:#0a0c10;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 36px -12px rgba(0,0,0,.8)}
+:where(.nx) *{box-sizing:border-box}
+.nx ::selection{background:var(--agent-bg);color:var(--ink)}
+.nx :focus-visible{outline:2px solid var(--agent);outline-offset:2px}
+:where(.nx) :where(button,input,select,textarea){font:inherit;color:inherit}
+:where(.nx) :where(h1,h2,h3,p,ol,ul,dl,dd){margin:0;padding:0}
+:where(.nx) :where(ol,ul){list-style:none}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink3)}
+.s12{font-size:12px}
+.b5{font-weight:500}
+
+.side{--s-ink:#f1f4f9;--s-ink2:#b9c2d1;--s-ink3:#8b96ab;--s-line:rgba(255,255,255,.1);background:var(--side);color:var(--s-ink2);display:flex;flex-direction:column;padding:14px 10px 12px;gap:14px;min-height:0;overflow-y:auto;scrollbar-color:rgba(255,255,255,.2) transparent}
+.side :focus-visible{outline-color:#9dbcff}
+.org{display:flex;align-items:center;gap:10px;padding:2px 8px 12px;border-bottom:1px solid var(--s-line)}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:#ffffff;color:#0d1526;display:grid;place-items:center;flex:none}
+.org-name{font-weight:600;color:var(--s-ink);line-height:1.25}
+.org-sub{font-size:12px;color:var(--s-ink3);line-height:1.25}
+.side h2{font-size:12px;font-weight:500;color:var(--s-ink3);padding:0 10px 6px}
+.side .navh{padding:14px 10px 6px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--s-ink2);font-weight:500;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.nv:hover{background:rgba(255,255,255,.06);color:var(--s-ink)}
+.nv.on{background:rgba(255,255,255,.12);color:#ffffff}
+.nv .cnt{margin-left:auto;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#f3a765;color:#1f1203;font-size:12px;font-weight:600;display:grid;place-items:center}
+.nv .tag{margin-left:auto;font-size:12px;font-weight:400;color:var(--s-ink3)}
+.nv.on .tag,.nv:hover .tag{color:var(--s-ink2)}
+.nv .pd{width:8px;height:8px;border-radius:50%;margin:0 4px;flex:none;background:#62cd90}
+.nv .pd.todo{background:transparent;box-shadow:inset 0 0 0 1.5px var(--s-ink3)}
+.sel{height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);padding:0 6px;cursor:pointer}
+.inp.sm{height:30px;width:110px;text-align:right}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.prog{display:flex;gap:3px;min-width:90px}
+.prog i{flex:1;height:8px;border-radius:2px;background:var(--sunken)}
+.prog i.on{background:var(--agent)}
+.steps li{border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}
+.stepb{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 16px;border:0;background:none;text-align:left;cursor:pointer;transition:background .15s}
+.stepb:hover{background:var(--sunken)}
+.sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink3)}
+.steps .cur .sn{background:var(--btn);color:var(--btn-fg);box-shadow:none}
+.steps .done .sn{background:var(--ok);color:var(--surface);box-shadow:none}
+.steps .n{font-weight:500}.steps .todo .n{color:var(--ink3);font-weight:400}
+.steps .d{font-size:12px;color:var(--ink3);overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover{background:var(--sunken)}
+.choice.on{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);background:var(--surface)}
+.choice .t{font-weight:600}.choice .d{font-size:12px;color:var(--ink3);line-height:1.4}
+.chk .mk.mk-none{visibility:hidden}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lvl{display:flex;gap:4px}.lvl i{width:22px;height:8px;border-radius:2px;background:var(--sunken)}.lvl i.on{background:var(--ink)}
+.org{width:100%;border:0;border-bottom:1px solid var(--s-line);background:none;text-align:left;cursor:pointer;color:inherit}
+.org .ic{margin-left:auto;color:var(--s-ink3)}
+.orgmenu{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--s-line)}
+a.nv{text-decoration:none}
+.mt{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;min-width:70px}
+.mt i{display:block;height:100%;background:var(--agent);border-radius:3px}.mt i.hot{background:var(--human-solid)}.mt i.full{background:var(--bad)}
+.use{display:grid;grid-template-columns:120px minmax(0,1fr) 130px;gap:10px;align-items:center;padding:6px 0}
+.use .v{text-align:right;font-size:12px;color:var(--ink2)}
+.warn{border:0;cursor:pointer}
+.ann{display:flex;gap:10px;align-items:center;padding:8px 24px;background:var(--sunken);border-bottom:1px solid var(--line);color:var(--ink2)}
+.nv{height:30px}
+.sk{display:block;height:14px;border-radius:6px;background:var(--sunken)}
+@media (prefers-reduced-motion:no-preference){.sk{animation:nxlive 1.4s ease-in-out infinite}}
+.cmt{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cmt .av{width:28px;height:28px;border-radius:50%;background:var(--sunken);color:var(--ink2);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.cmt p{margin-top:2px;line-height:1.5;max-width:70ch}
+.side-foot{margin-top:auto;padding:10px 10px 0;border-top:1px solid var(--s-line);display:flex;justify-content:space-between;font-size:12px;color:var(--s-ink3)}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--ink3);white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .ic{width:12px;height:12px}
+.search{margin-left:auto;position:relative;width:240px}
+.search .ic{position:absolute;left:10px;top:8px;color:var(--ink3)}
+.search input{width:100%;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px 0 32px}
+.search input::placeholder,.inp::placeholder{color:var(--ink3)}
+.scroll{flex:1;min-height:0;overflow:auto}
+.view{padding:24px 24px 40px;max-width:1480px;display:grid;gap:16px}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vh h1{font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.btn{height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{background:var(--sunken)}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.btn-p:hover{background:var(--btn);opacity:.86}
+.btn-q{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn-d{color:var(--bad)}
+.btn-i{width:32px;padding:0;justify-content:center}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--ink2);color:var(--surface);font-size:11px;font-weight:600;display:grid;place-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{height:30px;padding:0 12px;border:0;background:transparent;color:var(--ink2);font-weight:500;cursor:pointer}
+.seg button.on{background:var(--btn);color:var(--btn-fg)}
+.chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.chip:hover{background:var(--sunken)}
+.chip.on{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.chip .num{opacity:.75}
+.lnk{border:0;background:none;padding:0;color:var(--ink);font-weight:500;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.lnk:hover{text-decoration-color:var(--ink)}
+.tog{width:34px;height:20px;border-radius:10px;border:0;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.tog.on{background:var(--ok)}.tog.on::after{transform:translateX(14px)}
+.tog:disabled{opacity:.55;cursor:not-allowed}
+
+.st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:500;white-space:nowrap}
+.st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.st-agent{background:var(--agent-bg);color:var(--agent)}
+.st-human{background:var(--human-bg);color:var(--human)}
+.st-human::before{border-radius:1px;transform:rotate(45deg)}
+.st-ok{background:var(--ok-bg);color:var(--ok)}
+.st-bad{background:var(--bad-bg);color:var(--bad)}
+.st-idle{background:var(--sunken);color:var(--ink2)}
+.st-idle::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+@media (prefers-reduced-motion:no-preference){.live::before{animation:nxlive 1.6s ease-in-out infinite}}
+@keyframes nxlive{0%,100%{opacity:1}50%{opacity:.3}}
+.rk{display:inline-grid;place-items:center;height:20px;min-width:26px;padding:0 5px;border-radius:4px;border:1px solid var(--line2);font:500 11px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink2)}
+.rk2{background:var(--sunken)}
+.rk3{background:var(--r3);border-color:var(--r3);color:var(--rfg)}
+.rk4{background:var(--r4);border-color:var(--r4);color:var(--rfg)}
+.tag2{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0;box-shadow:0 1px 2px rgba(15,27,51,.04)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:14px;font-weight:600}
+.pb{padding:16px}
+.tw{overflow-x:auto}
+.tb{width:100%;border-collapse:collapse}
+.tb th{text-align:left;font-size:12px;font-weight:500;color:var(--ink3);padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr{transition:background .15s}
+.tb tbody tr:hover,.tb tbody tr.on{background:var(--sunken)}
+.tb .r{text-align:right}
+.tb .nw{white-space:nowrap}
+.tb .wide{min-width:240px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpis > div{padding:14px 16px;border-right:1px solid var(--line)}
+.kpis > div:last-child{border-right:0}
+.kpis dt{font-size:12px;color:var(--ink3)}
+.kpis dd{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+.kpis dd small{font-size:12px;font-weight:400}
+
+/* the line */
+.legend{display:flex;gap:14px;color:var(--ink3);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink3)}
+.dot.a{background:var(--agent)}.dot.h{background:var(--human-solid);border-radius:1px;transform:rotate(45deg)}.dot.b{background:var(--bad)}.dot.i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink3)}.dot.o{background:var(--ok)}
+.line{display:grid;grid-template-columns:repeat(9,minmax(118px,1fr));overflow-x:auto;padding:18px 6px 16px}
+.stg{position:relative;padding:0 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rail{position:relative;height:12px;margin:0 -8px 8px;display:flex;align-items:center;padding-left:8px}
+.rail::before{content:'';position:absolute;left:0;right:0;top:5px;height:2px;background:var(--line2)}
+.stg:first-child .rail::before{left:8px}
+.stg:last-child .rail::before{right:calc(100% - 20px)}
+.node{position:relative;width:12px;height:12px;border-radius:50%;border:2px solid var(--agent);background:var(--surface);flex:none}
+.node.gate{border-radius:2px;border-color:var(--human-solid);background:var(--human-solid);transform:rotate(45deg);width:10px;height:10px;margin-left:1px}
+.stg-h{display:flex;align-items:baseline;gap:6px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:600}
+.stg-h:hover .stg-name{text-decoration:underline;text-underline-offset:3px}
+.stg-h .num{font-weight:400;color:var(--ink3)}
+.stg-own{font-size:12px;color:var(--ink3);line-height:1.3;min-height:32px}
+.tok{display:flex;align-items:center;gap:7px;width:100%;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:border-color .15s,transform .15s}
+.tok:hover{border-color:var(--ink3)}
+.tok-agent{background:var(--agent-bg);border-color:transparent;color:var(--agent)}
+.tok-human{background:var(--human-bg);border-color:transparent;color:var(--human)}
+.tok-bad{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.tok-idle,.tok-ok{color:var(--ink2)}
+.shipped{font-size:20px;font-weight:600;line-height:1.2}
+.kpis dd,.loop .v,.shipped{font-variant-numeric:normal}
+
+.rows > li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.rows > li:last-child{border-bottom:0}
+.rows .grow{flex:1;min-width:0}
+.rows .t{font-weight:500}
+.rows .m{font-size:12px;color:var(--ink3);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;align-items:end;height:160px;border-bottom:1px solid var(--line2)}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}
+.bar i{display:block;width:100%;max-width:52px}
+.bar .a{background:var(--agent)}.bar .h{background:var(--human-solid)}.bar .c{background:transparent;box-shadow:inset 0 0 0 1.5px var(--agent)}
+.bar i:first-of-type{border-radius:3px 3px 0 0}
+.bar-v{font-size:12px;font-weight:500;color:var(--ink2)}
+.bar-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;text-align:center;font-size:12px;color:var(--ink3);padding-top:6px}
+.hb{display:grid;grid-template-columns:118px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:5px 0}
+.hb .trk{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--sunken)}
+.hb .trk i{display:block;height:100%}
+.hb .a{background:var(--agent)}.hb .h{background:var(--human-solid)}
+.hb .v{text-align:right;font-size:12px;color:var(--ink2)}
+
+.split{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.irow{display:block;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;transition:background .15s}
+.irow:first-child{border-radius:7px 7px 0 0}.irow:last-child{border-bottom:0;border-radius:0 0 7px 7px}
+.irow:hover{background:var(--sunken)}
+.irow.on{background:var(--sunken);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.irow .t{display:block;font-weight:500}
+.irow .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--ink3)}
+.dh{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.dh h2{font-size:17px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.dh .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--ink3);font-size:12px}
+.db{padding:16px 20px;display:grid;gap:18px}
+.db h3{font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px}
+.ask{font-size:14px;line-height:1.55;max-width:70ch;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.facts.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts > div{background:var(--surface);padding:10px 12px;min-width:0}
+.facts dt{font-size:12px;color:var(--ink3)}
+.facts dd{font-weight:500;margin-top:2px;overflow-wrap:anywhere}
+.chk > li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.chk > li:last-child{border-bottom:0}
+.chk .mk{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.chk .mk .ic{width:12px;height:12px;stroke-width:2}
+.mk-ok{background:var(--ok-bg);color:var(--ok)}.mk-bad{background:var(--bad-bg);color:var(--bad)}.mk-open{box-shadow:inset 0 0 0 1.5px var(--line2);color:transparent}
+.chk .who{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
+.dfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--sunken);border-radius:0 0 8px 8px}
+.dfoot .sp{margin-left:auto;color:var(--ink3);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+.run{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.tl > li{position:relative;display:flex;gap:12px;padding:0 16px 16px}
+.tl > li::before{content:'';position:absolute;left:23px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+.tl > li:last-child{padding-bottom:0}.tl > li:last-child::before{display:none}
+.tl .dt{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center;margin-top:1px;position:relative;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.tl .dt .ic{width:10px;height:10px;stroke-width:2.2;display:none}
+.tl .done .dt{background:var(--ok);box-shadow:none;color:var(--surface)}.tl .done .dt .ic{display:block}
+.tl .cur-agent .dt{background:var(--agent);box-shadow:0 0 0 4px var(--agent-bg)}
+.tl .cur-human .dt{background:var(--human-solid);box-shadow:0 0 0 4px var(--human-bg);border-radius:3px;transform:rotate(45deg) scale(.8)}
+.tl .cur-bad .dt{background:var(--bad);box-shadow:0 0 0 4px var(--bad-bg)}
+.tl .cur-ok .dt{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
+.tl .cur-idle .dt{background:var(--ink3);box-shadow:0 0 0 4px var(--sunken)}
+.tl .n{font-weight:500}.tl .todo .n{color:var(--ink3);font-weight:400}
+.tl .d{font-size:12px;color:var(--ink3)}
+.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line)}
+.tab{height:42px;padding:0 10px;border:0;background:none;color:var(--ink3);font-weight:500;cursor:pointer;position:relative}
+.tab:hover,.tab.on{color:var(--ink)}
+.tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink)}
+.log{background:var(--log);color:var(--log-ink);padding:14px 16px;overflow-x:auto;font:400 12px/1.75 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+.log.tall{min-height:380px;border-radius:0 0 7px 7px}
+.log.box{border-radius:6px}
+.note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.note-grow{flex:1;min-width:0}
+.term{height:400px;overflow:auto;border-radius:0;display:flex;flex-direction:column-reverse}
+.term .tl{display:block}
+.term .cmd{color:#fff}
+.tin{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.tin .mono{color:var(--ink3)}
+.tin .inp{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.cmdl{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 16px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:baseline}
+.cmdl:last-child{border-bottom:0}
+.cmdl code{font:500 12px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.cmdl span{color:var(--ink2)}
+.log div{display:flex;gap:14px;white-space:pre}
+.log time,.log .dim{color:var(--log-dim)}.log .ok{color:#6ed39a}.log .ag{color:#8fb5ff}.log .hu{color:#f3a765}.log .rm{color:#f28b81}
+.dl2{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+.dl2 dt{color:var(--ink3)}.dl2 dd{text-align:right;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.meter{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--agent);border-radius:3px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--ink3);cursor:pointer;font-weight:500}
+.back:hover{color:var(--ink)}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+
+/* harness loop */
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.loop > div{position:relative;padding:14px 16px;border-right:1px solid var(--line)}
+.loop > div:last-child{border-right:0}
+.loop .k{font-weight:600;display:flex;align-items:center;gap:8px}
+.loop .k i{width:18px;height:18px;border-radius:50%;background:var(--sunken);color:var(--ink2);font:500 11px 'JetBrains Mono',monospace;font-style:normal;display:grid;place-items:center}
+.loop .v{font-size:20px;font-weight:600;margin-top:6px;line-height:1.2}
+.loop .s{font-size:12px;color:var(--ink3)}
+.loop-back{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+
+/* sheet, toast */
+.scrim{position:fixed;inset:0;border:0;background:rgba(10,12,16,.4);z-index:20;cursor:default}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:21;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:nxin .22s cubic-bezier(.16,1,.3,1)}}
+@keyframes nxin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet .ph h2{font-size:15px}
+.sheet .body{flex:1;overflow:auto;padding:18px 20px;display:grid;gap:16px;align-content:start}
+.fld label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);padding:0 10px}
+textarea.inp{height:auto;min-height:104px;padding:8px 10px;resize:vertical;line-height:1.5}
+.inp.err{border-color:var(--bad)}
+.errt{color:var(--bad);font-size:12px;margin-top:5px}
+.hint{color:var(--ink3);font-size:12px;margin-top:5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--btn);color:var(--btn-fg);padding:9px 14px;border-radius:8px;box-shadow:var(--shadow);font-weight:500;max-width:90vw}
+
+@media (max-width:1180px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2,.run,.cols{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.loop{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis > div,.loop > div{border-bottom:1px solid var(--line)}}
+@media (max-width:860px){
+  html,body{height:auto}
+  .nx{display:block;height:auto;min-height:100vh}
+  .side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .side-foot,.projs,.side .navh,.org-sub{display:none}
+  .org{border-bottom:0;padding-bottom:2px}
+  .side nav{display:flex;gap:4px;overflow-x:auto;width:100%}
+  .nv{width:auto;white-space:nowrap}
+  .scroll{overflow:visible}
+  .top{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 16px}.search{display:none}.crumb{margin-right:auto}
+  .view{padding:16px 16px 32px}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .kpis,.loop{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.nx.mob{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:28px 24px;height:100vh;overflow:auto}
+.phone{width:390px;height:812px;flex:none;border-radius:46px;border:10px solid #0d1526;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;font-size:16px;line-height:1.4;box-shadow:var(--shadow)}
+.sb{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:14px}
+.mh{flex:none;padding:2px 20px 12px}
+.mh h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.mh h1.sm{font-size:20px}
+.mh p{color:var(--ink3);font-size:13px;margin-top:2px}
+.backb{display:inline-flex;align-items:center;gap:2px;min-height:44px;border:0;background:none;padding:0;color:var(--agent);font-size:16px;font-weight:500;cursor:pointer}
+.mc{flex:1;min-height:0;overflow:auto;padding:0 16px 16px;display:grid;gap:10px;align-content:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;text-align:left;width:100%;font-size:15px}
+button.card{cursor:pointer;transition:background .15s}button.card:active{background:var(--sunken)}
+.card .t{font-weight:600;font-size:16px;line-height:1.3}
+.card .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink3)}
+.card p{font-size:15px;line-height:1.45;color:var(--ink2)}
+.s13{font-size:13px}
+.mbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:16px;padding:0 16px;cursor:pointer;width:100%;text-decoration:none}
+.mbtn.p{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.mbtn.d{color:var(--bad)}
+.mbtn.q{border-color:transparent;background:transparent;color:var(--ink2)}
+.opt{min-height:48px;border-radius:12px;border:1px solid var(--line2);padding:11px 14px;text-align:left;background:var(--surface);font-size:15px;cursor:pointer;width:100%}
+.opt.on{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);font-weight:600}
+.minp{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--surface);line-height:1.4}
+textarea.minp{min-height:88px;resize:none}
+.mlabel{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding:6px 8px 20px}
+.tabb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border:0;background:none;color:var(--ink3);font-size:11px;font-weight:600;cursor:pointer;position:relative}
+.tabb.on{color:var(--ink)}
+.tabb .ic{width:22px;height:22px}
+.tabb .bdg{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--human);color:#fff;font-size:11px;display:grid;place-items:center}
+.push{position:absolute;top:8px;left:8px;right:8px;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:8px}
+@media (prefers-reduced-motion:no-preference){.push{animation:nxpush .28s cubic-bezier(.16,1,.3,1)}.bsheet{animation:nxsheet .26s cubic-bezier(.16,1,.3,1)}}
+@keyframes nxpush{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes nxsheet{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.push .t{font-weight:600;font-size:15px}.push .b{font-size:14px;color:var(--ink2);line-height:1.4}
+.push .row{display:flex;gap:8px}.push .row .mbtn{min-height:44px;font-size:15px}
+.offl{flex:none;padding:8px 16px;background:var(--human-bg);color:var(--human);font-size:13px;font-weight:600}
+.lock{position:absolute;inset:0;z-index:4;background:#0d1526;color:#fff;display:flex;flex-direction:column;padding:56px 12px 20px}
+.lk-time{font-size:64px;font-weight:500;text-align:center;line-height:1;letter-spacing:-.02em}
+.lk-date{text-align:center;font-size:15px;color:#c3cad8;margin:6px 0 22px}
+.lk-list{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;align-content:start}
+.lk-n{background:var(--surface);color:var(--ink);border-radius:18px;padding:12px 14px;display:grid;gap:6px}
+.lk-n .t{font-weight:600;font-size:15px}.lk-n .b{font-size:14px;color:var(--ink2);line-height:1.4}
+.lk-n .row{display:flex;gap:8px;margin-top:2px}.lk-n .row .mbtn{min-height:44px;font-size:15px}
+.lk-none{text-align:center;color:#c3cad8;font-size:15px;padding-top:24px}
+.lk-foot{display:grid;gap:8px;padding-top:12px}.lk-foot p{text-align:center;font-size:13px;color:#c3cad8;line-height:1.4}
+.lk-foot .mbtn{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
+.bscrim{position:absolute;inset:0;z-index:6;background:rgba(10,12,16,.45);border:0}
+.bsheet{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--surface);border-radius:22px 22px 0 0;padding:20px 16px 28px;display:grid;gap:10px}
+.bsheet h2{font-size:18px;font-weight:600}.bsheet p{font-size:15px;color:var(--ink2);line-height:1.45}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:4px;border-radius:2px;background:var(--line2)}.dots i.on{background:var(--agent)}.dots i.h{background:var(--human-solid)}.dots i.x{background:var(--bad)}
+.notice{padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.45;background:var(--sunken);color:var(--ink2)}
+.notice.ok{background:var(--ok-bg);color:var(--ok)}.notice.human{background:var(--human-bg);color:var(--human)}
+.mrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.mrow:last-child{border-bottom:0}.mrow .grow{flex:1;min-width:0}.mrow .m{font-size:13px;color:var(--ink3)}
+.tog.big{width:46px;height:28px;border-radius:14px}.tog.big::after{width:24px;height:24px}.tog.big.on::after{transform:translateX(18px)}
+.mirror{width:420px;flex:none;display:grid;gap:16px;align-content:start}
+.mirror h1{font-size:22px;font-weight:600;letter-spacing:-.015em}
+@media (max-width:920px){.nx.mob{flex-direction:column;align-items:center;height:auto}.mirror{width:100%;max-width:420px}}
+</style>
+</helmet>
+<div class="nx mob" data-theme="{{ theme }}" data-screen-label="NEXUS Mobile">
+
+  <div class="phone" role="application" aria-label="Nexus mobile app">
+    <div class="sb"><span class="num">14:16</span><span class="mono s12">{{ netL }}</span></div>
+    <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div class="offl" role="status">{{ offlineL }}</div></sc-if>
+
+    <sc-if value="{{ vList }}" hint-placeholder-val="{{ true }}">
+      <div class="mh"><h1>{{ tabTitle }}</h1><p>Acme Corporation, Commerce Platform</p></div>
+    </sc-if>
+
+    <!-- INBOX LIST -->
+    <sc-if value="{{ vInbox }}" hint-placeholder-val="{{ true }}">
+      <div class="mc">
+        <sc-for list="{{ inbox }}" as="i" hint-placeholder-count="4"><button type="button" class="card" onClick="{{ i.open }}"><span class="m"><span class="st {{ i.cls }}">{{ i.type }}</span><span class="mono">{{ i.key }}</span><span class="num">{{ i.age }}</span></span><span class="t">{{ i.q }}</span><span class="m">{{ i.auto }}</span></button></sc-for>
+        <sc-if value="{{ inboxEmpty }}" hint-placeholder-val="{{ false }}"><div class="notice">Nothing needs you. You get a notification when an agent has a question or needs a decision.</div></sc-if>
+        <sc-if value="{{ hasDone }}" hint-placeholder-val="{{ false }}"><p class="s13 muted b5" style="margin-top:6px">Answered today</p></sc-if>
+        <sc-for list="{{ done }}" as="i" hint-placeholder-count="0"><button type="button" class="card" onClick="{{ i.open }}"><span class="m"><span class="st {{ i.resCls }}">{{ i.resShort }}</span><span class="mono">{{ i.key }}</span></span><span class="t" style="font-weight:500;color:var(--ink2)">{{ i.q }}</span></button></sc-for>
+      </div>
+    </sc-if>
+
+    <!-- INBOX DETAIL -->
+    <sc-if value="{{ vDetail }}" hint-placeholder-val="{{ false }}">
+      <div class="mh"><button type="button" class="backb" onClick="{{ back }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Inbox</button><h1 class="sm">{{ d.title }}</h1><p><span class="mono">{{ d.key }}</span>, {{ d.stage }}</p></div>
+      <div class="mc">
+        <div class="card"><span class="m"><span class="st {{ d.cls }}">{{ d.type }}</span><span>{{ d.from }}</span></span><p>{{ d.body }}</p><span class="m">{{ d.auto }}</span></div>
+        <sc-if value="{{ d.resolved }}" hint-placeholder-val="{{ false }}"><div class="notice ok" role="status">{{ d.resT }}</div><button type="button" class="mbtn" onClick="{{ d.undo }}">Undo</button></sc-if>
+        <sc-if value="{{ d.open }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ d.opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" class="opt {{ o.cls }}" onClick="{{ o.pick }}">{{ o.t }}</button></sc-for>
+          <sc-if value="{{ d.allowText }}" hint-placeholder-val="{{ false }}"><div><label class="mlabel" for="m-reply">Or type your answer</label><textarea id="m-reply" class="minp" value="{{ reply }}" onChange="{{ setReply }}" placeholder="The agent reads this as written"></textarea></div></sc-if>
+          <sc-if value="{{ d.err }}" hint-placeholder-val="{{ false }}"><p class="errt" role="alert">{{ d.err }}</p></sc-if>
+          <sc-if value="{{ d.note }}" hint-placeholder-val="{{ false }}"><div class="notice human">{{ d.note }}</div></sc-if>
+          <sc-if value="{{ d.primaryL }}" hint-placeholder-val="{{ true }}"><button type="button" class="mbtn p" onClick="{{ d.primary }}">{{ d.primaryL }}</button></sc-if>
+          <sc-if value="{{ d.secondaryL }}" hint-placeholder-val="{{ false }}"><button type="button" class="mbtn" onClick="{{ d.secondary }}">{{ d.secondaryL }}</button></sc-if>
+          <sc-if value="{{ d.web }}" hint-placeholder-val="{{ false }}"><a class="mbtn" href="NEXUS Factory.dc.html">Open on the web</a></sc-if>
+          <sc-if value="{{ d.canHand }}" hint-placeholder-val="{{ false }}"><button type="button" class="mbtn q" onClick="{{ d.hand }}">Hand over to Maria Keller</button></sc-if>
+          <sc-if value="{{ d.canCancel }}" hint-placeholder-val="{{ false }}"><button type="button" class="mbtn d" onClick="{{ d.cancel }}">Cancel this run</button></sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- WORK LIST -->
+    <sc-if value="{{ vWork }}" hint-placeholder-val="{{ false }}">
+      <div class="mc"><sc-for list="{{ work }}" as="w" hint-placeholder-count="5"><button type="button" class="card" onClick="{{ w.open }}"><span class="t">{{ w.title }}</span><span class="m"><span class="mono">{{ w.key }}</span><span class="st {{ w.cls }}">{{ w.st }}</span></span><span class="dots" role="img" aria-label="{{ w.stageL }}"><sc-for list="{{ w.dots }}" as="x" hint-placeholder-count="9"><i class="{{ x }}"></i></sc-for></span></button></sc-for></div>
+    </sc-if>
+
+    <!-- WORK DETAIL -->
+    <sc-if value="{{ vRun }}" hint-placeholder-val="{{ false }}">
+      <div class="mh"><button type="button" class="backb" onClick="{{ back }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Work</button><h1 class="sm">{{ r.title }}</h1><p><span class="mono">{{ r.key }}</span>, {{ r.stageL }}</p></div>
+      <div class="mc">
+        <div class="card"><span class="m"><span class="st {{ r.cls }}">{{ r.st }}</span><span>{{ r.owner }}</span></span><span class="dots" role="img" aria-label="{{ r.stageL }}"><sc-for list="{{ r.dots }}" as="x" hint-placeholder-count="9"><i class="{{ x }}"></i></sc-for></span></div>
+        <div class="card" style="padding:0;gap:0"><sc-for list="{{ r.lines }}" as="l" hint-placeholder-count="4"><div class="mrow"><span class="mono muted">{{ l.t }}</span><span class="grow">{{ l.m }}</span></div></sc-for></div>
+        <sc-if value="{{ r.needsYou }}" hint-placeholder-val="{{ false }}"><button type="button" class="mbtn p" onClick="{{ r.answer }}">Answer the question</button></sc-if>
+        <sc-if value="{{ r.live }}" hint-placeholder-val="{{ true }}"><button type="button" class="mbtn" onClick="{{ r.pause }}">{{ r.pauseL }}</button><button type="button" class="mbtn d" onClick="{{ r.cancel }}">Cancel this run</button></sc-if>
+        <a class="mbtn q" href="NEXUS Factory.dc.html">Open on the web</a>
+      </div>
+    </sc-if>
+
+    <!-- NEW -->
+    <sc-if value="{{ vNew }}" hint-placeholder-val="{{ false }}">
+      <div class="mc">
+        <div><label class="mlabel" for="m-title">What should change</label><input id="m-title" class="minp {{ nf.errCls }}" value="{{ nf.title }}" onChange="{{ nf.setTitle }}" placeholder="Area: what should change"><sc-if value="{{ nf.err }}" hint-placeholder-val="{{ false }}"><p class="errt" role="alert">Say what should change.</p></sc-if></div>
+        <div><label class="mlabel" for="m-crit">How will you know it works</label><textarea id="m-crit" class="minp" value="{{ nf.crit }}" onChange="{{ nf.setCrit }}" placeholder="Optional. Given, when, then."></textarea></div>
+        <div><label class="mlabel" for="m-proj">Project</label><select id="m-proj" class="minp" value="{{ nf.proj }}" onChange="{{ nf.setProj }}"><option>Commerce Platform</option><option>Mobile Apps</option></select></div>
+        <div class="notice">Without the second answer the request waits at Intake until the product owner adds it.</div>
+        <button type="button" class="mbtn p" onClick="{{ nf.send }}">Send to the factory</button>
+      </div>
+    </sc-if>
+
+    <!-- ME -->
+    <sc-if value="{{ vMe }}" hint-placeholder-val="{{ false }}">
+      <div class="mc">
+        <p class="s13 muted b5">Notify me about</p>
+        <div class="card" style="padding:0;gap:0"><sc-for list="{{ prefs }}" as="a" hint-placeholder-count="4"><div class="mrow"><div class="grow"><div>{{ a.t }}</div><div class="m">{{ a.m }}</div></div><button type="button" role="switch" aria-checked="{{ a.on }}" aria-label="{{ a.t }}" class="tog big {{ a.cls }}" onClick="{{ a.flip }}"></button></div></sc-for></div>
+        <p class="s13 muted b5">Safety</p>
+        <div class="card" style="padding:0;gap:0"><sc-for list="{{ safety }}" as="a" hint-placeholder-count="2"><div class="mrow"><div class="grow"><div>{{ a.t }}</div><div class="m">{{ a.m }}</div></div><button type="button" role="switch" aria-checked="{{ a.on }}" aria-label="{{ a.t }}" class="tog big {{ a.cls }}" disabled="{{ a.locked }}" onClick="{{ a.flip }}"></button></div></sc-for></div>
+        <div class="card"><span class="t">Alfred Paul</span><span class="m">Admin. This phone was registered on 12 November.</span></div>
+        <a class="mbtn d" href="NEXUS Sign-in.dc.html">Sign out</a>
+      </div>
+    </sc-if>
+
+    <nav class="tabbar" aria-label="Tabs"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" class="tabb {{ t.cls }}" aria-current="{{ t.cur }}" onClick="{{ t.go }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ t.icon }}"/></svg><span>{{ t.label }}</span><sc-if value="{{ t.count }}" hint-placeholder-val="{{ false }}"><span class="bdg num">{{ t.count }}</span></sc-if></button></sc-for></nav>
+
+    <sc-if value="{{ push.on }}" hint-placeholder-val="{{ false }}"><div class="push" role="alert"><span class="m s13 muted"><b style="color:var(--ink)">Nexus</b>  now</span><span class="t">{{ push.t }}</span><span class="b">{{ push.b }}</span><div class="row"><sc-if value="{{ push.canOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="mbtn p" onClick="{{ push.open }}">{{ push.openL }}</button></sc-if><button type="button" class="mbtn" onClick="{{ push.close }}">Later</button></div></div></sc-if>
+
+    <sc-if value="{{ lock.on }}" hint-placeholder-val="{{ false }}"><div class="lock" role="region" aria-label="Lock screen">
+      <div class="lk-time num">14:16</div><div class="lk-date">Thursday, 3 December</div>
+      <div class="lk-list"><sc-for list="{{ lock.items }}" as="n" hint-placeholder-count="2"><div class="lk-n"><span class="s13 muted"><b style="color:var(--ink)">Nexus</b>  {{ n.when }}</span><span class="t">{{ n.t }}</span><span class="b">{{ n.b }}</span><div class="row"><button type="button" class="mbtn p" onClick="{{ n.open }}">Open</button><sc-if value="{{ n.quick }}" hint-placeholder-val="{{ false }}"><button type="button" class="mbtn" onClick="{{ n.deny }}">{{ n.quick }}</button></sc-if></div></div></sc-for>
+        <sc-if value="{{ lock.more }}" hint-placeholder-val="{{ false }}"><p class="lk-none" style="padding-top:4px">{{ lock.more }}</p></sc-if>
+        <sc-if value="{{ lock.empty }}" hint-placeholder-val="{{ false }}"><p class="lk-none">No notifications</p></sc-if></div>
+      <div class="lk-foot"><button type="button" class="mbtn" onClick="{{ lock.unlock }}">Unlock</button><p>Opening or approving unlocks the phone first. Declining works from here.</p></div>
+    </div></sc-if>
+
+    <sc-if value="{{ cf.on }}" hint-placeholder-val="{{ false }}"><button type="button" class="bscrim" aria-label="Close" onClick="{{ cf.close }}"></button><div class="bsheet" role="dialog" aria-modal="true" aria-labelledby="bs-h"><h2 id="bs-h">{{ cf.h }}</h2><p>{{ cf.p }}</p><button type="button" class="mbtn {{ cf.cls }}" onClick="{{ cf.yes }}">{{ cf.yesL }}</button><sc-if value="{{ cf.two }}" hint-placeholder-val="{{ true }}"><button type="button" class="mbtn q" onClick="{{ cf.close }}">{{ cf.noL }}</button></sc-if></div></sc-if>
+  </div>
+
+  <aside class="mirror" aria-label="Web app, live">
+    <div class="vh"><h1>Same factory, live on the web</h1></div>
+    <div class="panel"><div class="ph"><h2>Web inbox</h2><span class="st {{ webCls }}">{{ webInbox }}</span></div>
+      <ul class="rows"><sc-for list="{{ mirror }}" as="w" hint-placeholder-count="4"><li><span class="mono muted" style="width:76px;flex:none">{{ w.key }}</span><div class="grow"><div class="t" style="font-weight:400">{{ w.title }}</div></div><span class="st {{ w.cls }}">{{ w.st }}</span></li></sc-for></ul></div>
+    <div class="panel"><div class="ph"><h2>Send from the factory</h2></div>
+      <div class="pb" style="display:grid;gap:8px"><sc-for list="{{ sims }}" as="x" hint-placeholder-count="3"><button type="button" class="btn" style="justify-content:flex-start" disabled="{{ x.used }}" onClick="{{ x.fire }}">{{ x.label }}</button></sc-for></div></div>
+    <div class="panel"><div class="ph"><h2>Phone</h2><span class="st {{ phoneCls }}">{{ phoneSt }}</span></div>
+      <div class="pb acts"><button type="button" class="btn" aria-pressed="{{ lock.on }}" onClick="{{ toggleLock }}">{{ lockL }}</button><button type="button" class="btn" aria-pressed="{{ offline }}" onClick="{{ toggleNet }}">{{ netBtn }}</button></div></div>
+    <div class="panel"><div class="ph"><h2>Audit log</h2></div>
+      <ul class="rows"><sc-for list="{{ log }}" as="e" hint-placeholder-count="3"><li><span class="mono muted" style="width:44px;flex:none">{{ e.t }}</span><div class="grow"><div class="t" style="font-weight:400">{{ e.m }}</div><div class="m">{{ e.who }}</div></div></li></sc-for></ul></div>
+    <div class="acts"><a class="btn" href="NEXUS Factory.dc.html" style="text-decoration:none">Open the web app</a><button type="button" class="btn btn-q" onClick="{{ toggleTheme }}">{{ themeL }}</button></div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { theme: null, tab: 'inbox', open: null, runOpen: null, res: {}, pick: {}, reply: '', err: '', sims: {}, push: null, cf: null, paused: {}, cancelled: {}, locked: false, offline: false, queue: [],
+    created: [], nf: { title: '', crit: '', proj: 'Commerce Platform', err: false }, prefs: { ask: true, perm: true, appr: true, done: false, quiet: true }, bio: true, log: [] };
+
+  renderVals() {
+    const s = this.state, theme = s.theme || this.props.theme || 'light';
+    const set = (o) => this.setState(o);
+    const logIt = (m) => [{ t: 'now', m, who: 'Alfred Paul, mobile' }].concat(s.log);
+    const STG = ['Intake', 'Triage', 'Plan', 'Build', 'Verify', 'Accept', 'Merge', 'Release', 'Live'];
+
+    /* ---- inbox items ---- */
+    const BASE = [
+      { id: 'q1', type: 'Question', cls: 'st-human', key: 'SHOP-4807', title: 'Order import: reject duplicate line numbers', stage: 'Build', from: 'Backend builder asks', age: '4 min',
+        q: 'Reject the whole file, or only the duplicate lines?', body: 'Two line numbers repeat in the sample file. The requirement says duplicates are rejected, but not whether the rest of the file is still imported.',
+        auto: 'Waits for you. Nothing is guessed.', opts: ['Reject the whole file', 'Reject only the duplicate lines'], allowText: true, primaryL: 'Send answer', canHand: true, canCancel: true,
+        yes: (a) => ({ st: 'Building', kind: 'agent', res: 'Answer sent: ' + a + '. The run continues.', short: 'Answered', log: 'Question answered on SHOP-4807: ' + a }) },
+      { id: 'p1', type: 'Permission', cls: 'st-human', key: 'SHOP-4833', title: 'Checkout: keep gift message when an order is split', stage: 'Build', from: 'Backend builder asks', age: '3 min',
+        q: 'Allow "make db-migrate" in the sandbox?', body: 'The command is outside the allowed list for this run. It targets the sandbox database only. No production credentials are in the sandbox.',
+        auto: 'Denied automatically in 7 minutes.', opts: [], primaryL: 'Allow once', secondaryL: 'Deny', canCancel: true,
+        yes: () => ({ st: 'Building', kind: 'agent', res: 'Allowed once. The run continues.', short: 'Allowed', log: 'Permission allowed once on SHOP-4833' }),
+        no: () => ({ st: 'Building, prompt denied', kind: 'agent', res: 'Denied. The agent continues without the command.', short: 'Denied', log: 'Permission denied on SHOP-4833' }) },
+      { id: 'a1', type: 'Acceptance', cls: 'st-human', key: 'SHOP-4790', title: 'Order list: export as CSV', stage: 'Accept', from: 'Validator finished', age: '3 h 40 min',
+        q: 'Accept the CSV export?', body: 'All 4 gates passed and all 4 acceptance criteria are proven with evidence. Trust score 92 of 100. Accepting lets the pull request merge.',
+        auto: 'Waits for the product owner.', opts: [], primaryL: 'Accept', secondaryL: 'Reject, back to Build', web: true, bio: true,
+        yes: () => ({ st: 'Auto-merge queued', kind: 'ok', stage: 6, res: 'Accepted. The pull request is queued to merge.', short: 'Accepted', log: 'Increment accepted on SHOP-4790, confirmed with biometrics' }),
+        no: () => ({ st: 'Fixing, round 1 of 3', kind: 'agent', stage: 3, res: 'Rejected. Sent back to Build, round 1 of 3.', short: 'Rejected', log: 'Increment rejected on SHOP-4790' }) },
+      { id: 'a2', type: 'Plan approval', cls: 'st-human', key: 'SHOP-4821', title: 'Pricing: recalculate the cart when a promotion ends', stage: 'Plan', from: 'Planner finished', age: '2 h 10 min',
+        q: 'Approve the plan for an R3 change?', body: 'Five tasks. Changes the pricing model and adds one migration. One acceptance criterion is not covered by a task yet.',
+        auto: 'Nothing is built until the plan is approved.', opts: [], primaryL: '', secondaryL: 'Remind me at 09:00', web: true, note: 'R3 and R4 plans are approved on the web, where you can read the full plan.',
+        no: () => ({ st: 'Needs plan approval', kind: 'human', res: 'Reminder set for 09:00 tomorrow. The plan still waits.', short: 'Reminder set', log: 'Reminder set for the plan approval on SHOP-4821' }) }
+    ];
+    const SIM = [
+      { id: 's1', label: 'An agent asks a question', item: { id: 's1', type: 'Question', cls: 'st-human', key: 'SHOP-4812', title: 'Invoice PDF: add customer reference', stage: 'Build', from: 'Frontend builder asks', age: 'now',
+          q: 'Which field is the customer reference?', body: 'The order has two reference fields: "Your reference" and "Purchase order number". The requirement does not say which one to print.',
+          auto: 'Waits for you. Nothing is guessed.', opts: ['Your reference', 'Purchase order number', 'Print both'], allowText: true, primaryL: 'Send answer', canHand: true, canCancel: true,
+          yes: (a) => ({ st: 'Building', kind: 'agent', res: 'Answer sent: ' + a + '. The run continues.', short: 'Answered', log: 'Question answered on SHOP-4812: ' + a }) },
+        push: ['Frontend builder has a question', 'SHOP-4812: Which field is the customer reference?', 'Answer'], work: { st: 'Waiting for your answer', kind: 'human' }, wlog: 'Frontend builder asked a question on SHOP-4812' },
+      { id: 's2', label: 'A run needs a permission', item: { id: 's2', type: 'Permission', cls: 'st-human', key: 'SHOP-4807', title: 'Order import: reject duplicate line numbers', stage: 'Build', from: 'Backend builder asks', age: 'now',
+          q: 'Allow the agent to install a new library?', body: 'The agent wants to add "csv-parse". It is not on the approved list. An architecture decision would be needed to keep it.',
+          auto: 'Denied automatically in 10 minutes.', opts: [], primaryL: 'Allow once', secondaryL: 'Deny', canCancel: true,
+          yes: () => ({ st: 'Building', kind: 'agent', res: 'Allowed once. The run continues.', short: 'Allowed', log: 'Library allowed once on SHOP-4807' }),
+          no: () => ({ st: 'Building, library denied', kind: 'agent', res: 'Denied. The agent uses the approved libraries.', short: 'Denied', log: 'Library denied on SHOP-4807' }) },
+        push: ['Backend builder needs a permission', 'SHOP-4807: add a library that is not approved', 'Decide'], work: { st: 'Permission prompt', kind: 'human' }, wlog: 'Backend builder requested a permission on SHOP-4807' },
+      { id: 's3', label: 'A run finishes', item: null, push: ['Merged: Stock view shows reserved items', 'SHOP-4785 passed every gate and merged automatically.', ''], workKey: 'SHOP-4785', work: { st: 'Merged', kind: 'ok', stage: 7 }, wlog: 'SHOP-4785 merged automatically' }
+    ];
+    const ITEMS = BASE.concat(SIM.filter((x) => s.sims[x.id] && x.item).map((x) => x.item));
+
+    /* ---- work items and how answers change them ---- */
+    const WORK = [['SHOP-4807', 'Order import: reject duplicate line numbers', 3, 'human', 'Waiting for your answer', 'Backend builder'], ['SHOP-4833', 'Checkout: keep gift message when an order is split', 3, 'human', 'Permission prompt', 'Backend builder'], ['SHOP-4790', 'Order list: export as CSV', 5, 'human', 'Needs acceptance', 'Validator'], ['SHOP-4821', 'Pricing: recalculate the cart when a promotion ends', 2, 'human', 'Needs plan approval', 'Planner'], ['SHOP-4812', 'Invoice PDF: add customer reference', 3, 'agent', 'Building', 'Frontend builder'], ['SHOP-4785', 'Stock view: show reserved items', 6, 'ok', 'Auto-merge queued', 'Nexus']];
+    const ov = {};
+    SIM.forEach((x) => { if (s.sims[x.id]) ov[x.workKey || x.item.key] = Object.assign({}, x.work); });
+    ITEMS.forEach((i) => { const r = s.res[i.id]; if (r) ov[i.key] = Object.assign({}, ov[i.key], { st: r.st, kind: r.kind }, r.stage != null ? { stage: r.stage } : {}); });
+    const KC = { agent: 'st-agent live', human: 'st-human', ok: 'st-ok', bad: 'st-bad', idle: 'st-idle' };
+    const all = s.created.concat(WORK.map((w) => ({ key: w[0], title: w[1], stage: w[2], kind: w[3], st: w[4], owner: w[5] }))).map((w) => {
+      const x = Object.assign({}, w, ov[w.key] || {});
+      if (s.cancelled[x.key]) { x.kind = 'idle'; x.st = 'Cancelled from mobile'; } else if (s.paused[x.key]) { x.kind = 'idle'; x.st = 'Paused from mobile'; }
+      return Object.assign(x, { cls: KC[x.kind], stageL: 'Stage ' + (x.stage + 1) + ' of 9, ' + STG[x.stage], dots: STG.map((_, i) => i < x.stage ? 'on' : i === x.stage ? (x.kind === 'human' ? 'h' : x.kind === 'idle' ? '' : 'on') : ''), open: () => set({ runOpen: x.key, tab: 'work' }) });
+    });
+
+    /* ---- actions ---- */
+    const resolve = (i, r) => s.offline ? set({ queue: s.queue.filter((x) => x.id !== i.id).concat([{ id: i.id, r }]), reply: '', err: '', cf: null }) : set({ res: Object.assign({}, s.res, { [i.id]: r }), log: logIt(r.log), reply: '', err: '', cf: null });
+    const needNet = (what) => set({ cf: { h: 'You are offline', p: what + ' needs a connection. Try again when you are back online.', yesL: 'OK', cls: 'p', noop: true } });
+    const askCancel = (key) => () => s.offline ? needNet('Cancelling a run') : set({ cf: { h: 'Cancel ' + key + '?', p: 'The agent stops now. Work so far stays on its branch and nothing is merged.', yesL: 'Cancel the run', cls: 'd', key } });
+    const view = ITEMS.map((i) => {
+      const qd = !s.res[i.id] && s.queue.find((x) => x.id === i.id), r = s.res[i.id] || (qd ? Object.assign({}, qd.r, { res: 'Saved on this phone. It is sent when you are back online.', short: 'Queued' }) : null), gone = s.cancelled[i.key], pk = s.pick[i.id];
+      const o = Object.assign({}, i, { resolved: !!r || !!gone, open: !r && !gone, resT: gone ? 'Run cancelled. This question is closed.' : r ? r.res : '', resShort: gone ? 'Cancelled' : r ? r.short : '', resCls: gone || (r && /Denied|Rejected|Queued/.test(r.short)) ? 'st-idle' : 'st-ok',
+        opts: i.opts.map((t) => ({ t, on: pk === t, cls: pk === t ? 'on' : '', pick: () => set({ pick: Object.assign({}, s.pick, { [i.id]: t }), err: '' }) })),
+        err: s.open === i.id ? s.err : '', note: i.note || '', web: !!i.web, canHand: !!i.canHand, canCancel: !!i.canCancel, allowText: !!i.allowText, secondaryL: i.secondaryL || '',
+        primary: () => {
+          if (i.type === 'Question') { const a = s.reply.trim() || pk; if (!a) { set({ err: 'Pick an answer or type one.' }); return; } resolve(i, i.yes(a)); return; }
+          if (i.bio && s.bio) { set({ cf: { h: 'Confirm it is you', p: 'Accepting lets code merge. Confirm with your face or fingerprint.', yesL: 'Confirm and accept', cls: 'p', item: i.id } }); return; }
+          resolve(i, i.yes());
+        },
+        secondary: () => resolve(i, i.no()),
+        hand: () => resolve(i, { st: 'Waiting for Maria Keller', kind: 'human', res: 'Handed over to Maria Keller. She was notified.', short: 'Handed over', log: 'Question on ' + i.key + ' handed over to Maria Keller' }),
+        cancel: askCancel(i.key), undo: () => { if (qd) { set({ queue: s.queue.filter((x) => x.id !== i.id) }); return; } const n = Object.assign({}, s.res); delete n[i.id]; const c = Object.assign({}, s.cancelled); delete c[i.key]; set({ res: n, cancelled: c, log: logIt('Undid the last decision on ' + i.key) }); },
+        open_: () => set({ open: i.id, tab: 'inbox', reply: '', err: '', push: null }) });
+      o.open2 = o.open; return o;
+    });
+    view.forEach((v) => { v.isOpen = v.open2; v.open = v.isOpen; });
+    const mk = (v) => Object.assign({}, v, { open: v.open_ });
+    const openItems = view.filter((v) => v.isOpen), doneItems = view.filter((v) => !v.isOpen);
+    const d = view.find((v) => v.id === s.open);
+    const runX = all.find((w) => w.key === s.runOpen);
+    const live = runX && !s.cancelled[runX.key] && runX.kind !== 'ok';
+    const qFor = runX && openItems.find((v) => v.key === runX.key);
+    const r = runX ? Object.assign({}, runX, { live, needsYou: !!qFor, answer: qFor ? qFor.open_ : () => {}, pauseL: s.paused[runX.key] ? 'Resume' : 'Pause',
+      lines: [['14:02', 'Run started on runner-eu-02'], ['14:05', STG[Math.max(0, runX.stage - 1)] + ' finished'], ['14:11', runX.owner + ' is working in ' + STG[runX.stage]], ['now', runX.st]].map((l) => ({ t: l[0], m: l[1] })),
+      pause: () => { if (s.offline) { needNet('Pausing a run'); return; } const p = !s.paused[runX.key]; set({ paused: Object.assign({}, s.paused, { [runX.key]: p }), log: logIt((p ? 'Paused ' : 'Resumed ') + runX.key) }); }, cancel: askCancel(runX.key) }) : { dots: [], lines: [] };
+
+    const cfS = s.cf;
+    const cf = cfS ? { on: true, two: !cfS.noop, noL: cfS.item ? 'Not now' : 'Keep it running', h: cfS.h, p: cfS.p, yesL: cfS.yesL, cls: cfS.cls, close: () => set({ cf: null }),
+      yes: () => { if (cfS.noop) { set({ cf: null }); return; } if (cfS.item) { const i = ITEMS.find((x) => x.id === cfS.item); resolve(i, i.yes()); return; } set({ cancelled: Object.assign({}, s.cancelled, { [cfS.key]: true }), cf: null, log: logIt('Run cancelled on ' + cfS.key) }); } } : { on: false };
+
+    const pS = s.push;
+    const push = pS && !s.locked ? { on: true, t: pS.t, b: pS.b, canOpen: !!pS.openL, openL: pS.openL, open: () => set({ open: pS.id, tab: 'inbox', runOpen: null, push: null, reply: '', err: '' }), close: () => set({ push: null }) } : { on: false };
+    const sims = SIM.map((x) => ({ label: s.sims[x.id] ? x.label + ' (sent)' : x.label, used: !!s.sims[x.id] || s.offline, fire: () => set({ sims: Object.assign({}, s.sims, { [x.id]: true }), push: { t: x.push[0], b: x.push[1], openL: x.push[2], id: x.id }, log: [{ t: 'now', m: x.wlog, who: 'Factory' }].concat(s.log) }) }));
+
+    const RK = { Permission: 0, Question: 1 }, rk = (v) => (RK[v.type] != null ? RK[v.type] : 2) - (v.age === 'now' ? 0.5 : 0);
+    const lockItems = openItems.slice().sort((x, y) => rk(x) - rk(y)).slice(0, 3).map((v) => ({ when: v.age, t: v.type + ', ' + v.key, b: v.q, quick: v.type === 'Permission' ? v.secondaryL : '', deny: v.secondary, open: () => set({ locked: false, open: v.id, tab: 'inbox', runOpen: null, push: null, reply: '', err: '' }) }));
+    const lock = { on: s.locked, items: lockItems, empty: lockItems.length === 0, more: openItems.length > 3 ? (openItems.length - 3) + ' more in the app' : '', unlock: () => set({ locked: false }) };
+    const qn = s.queue.length;
+    const toggleNet = () => { if (!s.offline) { set({ offline: true, push: null }); return; }
+      const res = Object.assign({}, s.res); let log = s.log; s.queue.forEach((x) => { res[x.id] = x.r; log = [{ t: 'now', m: x.r.log + ' (sent after reconnecting)', who: 'Alfred Paul, mobile' }].concat(log); });
+      set({ offline: false, queue: [], res, log, push: qn ? { t: 'Back online', b: qn + (qn === 1 ? ' answer was' : ' answers were') + ' sent to the factory.', openL: '', id: null } : null }); };
+    const nf = s.nf, setN = (k) => (e) => set({ nf: Object.assign({}, s.nf, { [k]: e.target.value, err: k === 'title' ? false : s.nf.err }) });
+    const prefFlip = (k) => () => set({ prefs: Object.assign({}, s.prefs, { [k]: !s.prefs[k] }) });
+    const tg = (t, m, k) => ({ t, m, on: s.prefs[k], cls: s.prefs[k] ? 'on' : '', flip: prefFlip(k) });
+    const TITLE = { inbox: 'Inbox', work: 'Work', new: 'New request', me: 'You' };
+    const inDetail = s.tab === 'inbox' && !!d, inRun = s.tab === 'work' && !!runX;
+    const I = { inbox: 'M2.5 9.5 4 3.5h8l1.5 6v3h-11v-3Zm0 0h3l1 1.5h3l1-1.5h3', work: 'M3 4h10M3 8h10M3 12h6', new: 'M8 3v10M3 8h10', me: 'M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm-4.5 5.5c.5-2.3 2.3-3.5 4.5-3.5s4 1.2 4.5 3.5' };
+    const tabs = ['inbox', 'work', 'new', 'me'].map((id) => ({ label: TITLE[id] === 'New request' ? 'New' : TITLE[id], icon: I[id], cls: s.tab === id ? 'on' : '', cur: s.tab === id ? 'page' : undefined, count: id === 'inbox' ? openItems.length : 0, go: () => set({ tab: id, open: null, runOpen: null, err: '' }) }));
+
+    return { theme, tabs, tabTitle: TITLE[s.tab], vList: !inDetail && !inRun, vInbox: s.tab === 'inbox' && !d, vDetail: inDetail, vWork: s.tab === 'work' && !runX, vRun: inRun, vNew: s.tab === 'new', vMe: s.tab === 'me',
+      inbox: openItems.map(mk), inboxEmpty: openItems.length === 0, done: doneItems.map(mk), hasDone: doneItems.length > 0,
+      d: d ? Object.assign({}, d, { open: d.isOpen }) : { opts: [] }, back: () => set({ open: null, runOpen: null, err: '' }), reply: s.reply, setReply: (e) => set({ reply: e.target.value, err: '' }),
+      work: all, r, push, cf, lock, toggleLock: () => set({ locked: !s.locked, cf: null }), lockL: s.locked ? 'Unlock the phone' : 'Lock the phone', toggleNet, netBtn: s.offline ? 'Bring it back online' : 'Take it offline', offline: s.offline, netL: s.offline ? 'No signal' : '5G',
+      offlineL: qn ? 'Offline. ' + qn + (qn === 1 ? ' answer waits' : ' answers wait') + ' to be sent.' : 'Offline. Answers are saved and sent later.', phoneSt: s.offline ? 'Offline' : s.locked ? 'Locked' : 'In use', phoneCls: s.offline ? 'st-human' : s.locked ? 'st-idle' : 'st-ok',
+      nf: { title: nf.title, crit: nf.crit, proj: nf.proj, err: nf.err, errCls: nf.err ? 'err' : '', setTitle: setN('title'), setCrit: setN('crit'), setProj: setN('proj'),
+        send: () => { if (s.offline) { needNet('Creating a work item'); return; } if (!nf.title.trim()) { set({ nf: Object.assign({}, nf, { err: true }) }); return; } const key = 'SHOP-' + (4860 + s.created.length), ready = !!nf.crit.trim();
+          set({ created: [{ key, title: nf.title.trim(), stage: ready ? 1 : 0, kind: ready ? 'agent' : 'idle', st: ready ? 'Triaging' : 'Waiting for criteria', owner: ready ? 'Triage agent' : 'Product owner' }].concat(s.created), nf: { title: '', crit: '', proj: nf.proj, err: false }, tab: 'work', runOpen: null, log: logIt('Work item ' + key + ' created') }); } },
+      prefs: [tg('Questions from agents', 'A run is waiting for your answer', 'ask'), tg('Permission prompts', 'They time out, so they are urgent', 'perm'), tg('Approvals', 'Plans, acceptance, releases', 'appr'), tg('Finished runs', 'Merged or released', 'done'), tg('Quiet hours, 22:00 to 07:00', 'Only permission prompts get through', 'quiet')],
+      safety: [{ t: 'Confirm approvals with biometrics', m: 'Face or fingerprint before code can merge', on: s.bio, cls: s.bio ? 'on' : '', locked: false, flip: () => set({ bio: !s.bio }) }, { t: 'R3 and R4 approvals on the web only', m: 'Set by your organization', on: true, cls: 'on', locked: true, flip: () => {} }],
+      mirror: all.slice(0, 5).map((w) => ({ key: w.key, title: w.title, st: w.st, cls: w.cls.replace(' live', '') })), webInbox: (openItems.length + qn) + ' waiting', webCls: openItems.length + qn ? 'st-human' : 'st-ok',
+      sims, log: s.log.concat([{ t: '14:13', m: 'Backend builder requested a permission on SHOP-4833', who: 'Factory' }, { t: '14:12', m: 'Backend builder asked a question on SHOP-4807', who: 'Factory' }]).slice(0, 6),
+      toggleTheme: () => set({ theme: theme === 'dark' ? 'light' : 'dark' }), themeL: theme === 'dark' ? 'Light' : 'Dark' };
+  }
+}
+
+</script>
+</body>
+</html>
