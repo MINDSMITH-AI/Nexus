@@ -3,6 +3,8 @@ import { uiCss } from "@nexus/ui";
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { ShellScreen } from "@/features/shell/ShellScreen";
+import { themeBootScript } from "@/features/shell/model/theme";
 import { QueryProvider } from "@/shared/providers/QueryProvider";
 
 const sans = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
@@ -12,9 +14,11 @@ export const metadata: Metadata = { title: "Nexus", description: "The software f
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    // data-theme is set by themeBootScript before hydration, hence suppressHydrationWarning.
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <style>{`${themeCss}\n${uiCss}`}</style>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body
         style={{
@@ -25,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         }}
       >
         <QueryProvider>
-          <main>{children}</main>
+          <ShellScreen>{children}</ShellScreen>
         </QueryProvider>
       </body>
     </html>

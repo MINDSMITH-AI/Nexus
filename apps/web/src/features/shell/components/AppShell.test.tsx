@@ -1,0 +1,114 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { ShellController } from "../hooks/useShellController";
+import { NAV_ITEMS, navHref } from "../model/nav";
+import { AppShell } from "./AppShell";
+
+const base: ShellController = {
+  title: "Runs",
+  nav: NAV_ITEMS.map((i) => ({ label: i.label, href: navHref(i), active: i.slug === "runs" })),
+  projects: { items: [], isLoading: false, error: null, isStale: false, retry: vi.fn() },
+  theme: "light",
+  toggleTheme: vi.fn(),
+};
+
+const renderShell = (over: Partial<ShellController> = {}) =>
+  render(
+    <AppShell {...base} {...over}>
+      <h1>Page body</h1>
+    </AppShell>,
+  );
+
+describe("AppShell", () => {
+  it("lists every nav destination and marks the current page", () => {
+    renderShell();
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual([
+      "Dashboard",
+      "Work items",
+      "Inbox",
+      "Runs",
+      "Gates",
+      "Repositories",
+      "Runners",
+      "Releases",
+      "Knowledge",
+      "Audit log",
+      "Settings",
+    ]);
+    expect(within(nav).getByRole("link", { name: "Runs" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Inbox" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("makes the skip link the first tab stop and it targets main", async () => {
+    renderShell();
+    await userEvent.setup().tab();
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute("href", "#main");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main");
+  });
+
+  it("renders page content inside main", () => {
+    renderShell();
+    expect(within(screen.getByRole("main")).getByRole("heading", { name: "Page body" })).toBeVisible();
+  });
+
+  it("toggles the theme from the keyboard and reports state", async () => {
+    const toggleTheme = vi.fn();
+    renderShell({ theme: "dark", toggleTheme });
+    const button = screen.getByRole("button", { name: "Dark mode" });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    button.focus();
+    await userEvent.setup().keyboard("{Enter}");
+    expect(toggleTheme).toHaveBeenCalledOnce();
+  });
+
+  describe("projects section", () => {
+    const section = () => screen.getByRole("region", { name: "Projects" });
+
+    it("shows loading", () => {
+      renderShell({ projects: { ...base.projects, isLoading: true } });
+      expect(within(section()).getByRole("status")).toHaveTextContent("Loading projects");
+    });
+
+    it("shows empty", () => {
+      renderShell();
+      expect(within(section()).getByText("No projects yet.")).toBeVisible();
+    });
+
+    it("shows error with a working retry", async () => {
+      const retry = vi.fn();
+      renderShell({ projects: { ...base.projects, error: "Can't reach the API.", retry } });
+      expect(within(section()).getByRole("alert")).toHaveTextContent("Can't reach the API.");
+      await userEvent.setup().click(within(section()).getByRole("button", { name: "Retry" }));
+      expect(retry).toHaveBeenCalledOnce();
+    });
+
+    it("lists projects and flags stale data", () => {
+      renderShell({
+        projects: {
+          ...base.projects,
+          isStale: true,
+          items: [
+            {
+              id: "5b0c1d6e-0000-4000-8000-000000000001",
+              workspaceId: "5b0c1d6e-0000-4000-8000-000000000002",
+              slug: "billing",
+              name: "Billing",
+              archivedAt: null,
+              createdAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+        },
+      });
+      expect(within(section()).getByText("Billing")).toBeVisible();
+      expect(within(section()).getByRole("status")).toHaveTextContent("refresh failed");
+    });
+  });
+});
