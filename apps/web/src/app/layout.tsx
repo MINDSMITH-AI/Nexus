@@ -1,4 +1,5 @@
 import { fontFamily, fontSize, themeCss } from "@nexus/design-system";
+import { uiCss } from "@nexus/ui";
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -13,7 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <head>
-        <style>{themeCss}</style>
+        <style>{`${themeCss}\n${uiCss}`}</style>
       </head>
       <body
         style={{
