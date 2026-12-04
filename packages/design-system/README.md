@@ -1,5 +1,9 @@
 # packages/design-system
 
-Design tokens and themes (colours, spacing, typography) from the Nexus design.
+Design tokens from the Nexus design (`docs/design/NEXUS Factory.dc.html`, `.nx` block).
 
-_Created when the first consumer needs it (AGENTS.md §1: shared code moves to a package only when a second consumer exists)._
+- `lightColors` / `darkColors`: typed colour tokens; a test enforces parity and WCAG AA contrast.
+- `color.<token>`: `var(--token)` reference for components. Never hard-code colour values.
+- `themeCss`: CSS variables, light on `:root`, dark under `[data-theme=dark]`. Inject once in the root layout.
+
+Consumed as TypeScript source (`exports` points at `src/`); Next needs `transpilePackages`.
