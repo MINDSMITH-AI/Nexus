@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { RiskTag } from "./RiskTag";
 import { Badge, type BadgeVariant, Button, Card, uiCss } from "./index";
 
 describe("Button", () => {
@@ -41,7 +42,7 @@ describe("Button", () => {
 });
 
 describe("Badge", () => {
-  it.each<BadgeVariant>(["agent", "human", "ok", "bad", "R3", "R4"])(
+  it.each<BadgeVariant>(["agent", "human", "ok", "bad", "idle", "R3", "R4"])(
     "renders the %s variant with its text",
     (variant) => {
       render(<Badge variant={variant}>{variant} label</Badge>);
@@ -71,5 +72,14 @@ describe("uiCss", () => {
   it("has a visible keyboard focus style and no raw hex colours", () => {
     expect(uiCss).toContain(".nx-btn:focus-visible");
     expect(uiCss).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+});
+
+describe("RiskTag", () => {
+  it("shows the tier as text and explains it", () => {
+    render(<RiskTag tier="R4" />);
+    const tag = screen.getByText("R4");
+    expect(tag).toHaveClass("nx-risk-r4");
+    expect(tag).toHaveAttribute("title", "Risk R4: payments, security or migrations");
   });
 });

@@ -4,7 +4,10 @@ import { NAV_ITEMS } from "@/features/shell/model/nav";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return NAV_ITEMS.filter((item) => item.slug !== "").map((item) => ({ section: item.slug }));
+  // Sections with a real screen have their own route folder.
+  return NAV_ITEMS.filter((item) => item.slug !== "" && item.slug !== "work-items").map((item) => ({
+    section: item.slug,
+  }));
 }
 
 // Placeholder route: each section gets its real screen in its own feature.

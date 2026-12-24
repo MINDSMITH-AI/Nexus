@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-export type BadgeVariant = "agent" | "human" | "ok" | "bad" | "R3" | "R4";
+export type BadgeVariant = "agent" | "human" | "ok" | "bad" | "idle" | "R3" | "R4";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant: BadgeVariant;

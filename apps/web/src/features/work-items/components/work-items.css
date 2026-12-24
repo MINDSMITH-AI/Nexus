@@ -1,0 +1,137 @@
+.wi-view {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1480px;
+}
+.wi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.wi-head h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.wi-h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.wi-acts {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.wi-pad {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  margin: 0;
+}
+.wi-num {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.wi-wide {
+  min-width: 240px;
+}
+.wi-form {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: var(--space-4);
+}
+.wi-grow {
+  flex: 1 1 280px;
+}
+.wi-full {
+  flex-basis: 100%;
+}
+.wi-line {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(96px, 1fr));
+  overflow-x: auto;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-4);
+  list-style: none;
+}
+.wi-stg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  min-width: 0;
+  border-top: 2px solid var(--line2);
+}
+.wi-done,
+.wi-current {
+  border-top-color: var(--ink);
+}
+.wi-node {
+  width: var(--space-3);
+  height: var(--space-3);
+  margin-top: calc(var(--space-2) * -1 + 1px);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--line2);
+  background: var(--surface);
+}
+.wi-done .wi-node {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.wi-current .wi-node {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--agent-bg);
+}
+.wi-stg-name {
+  font-weight: 500;
+}
+.wi-current .wi-stg-name {
+  font-weight: 600;
+}
+.wi-ahead .wi-stg-name {
+  color: var(--ink3);
+}
+.wi-own {
+  font-size: var(--text-sm);
+}
+.wi-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wi-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.wi-facts > div {
+  background: var(--surface);
+  padding: var(--space-3);
+  min-width: 0;
+}
+.wi-facts dt {
+  font-size: var(--text-sm);
+  color: var(--ink3);
+}
+.wi-facts dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
