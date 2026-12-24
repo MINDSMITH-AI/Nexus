@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchProjects, shellKeys } from "../api/projects.api";
+import { fetchProjects, shellKeys, signOut } from "../api/projects.api";
 import { isActive, NAV_ITEMS, navHref, titleFor } from "../model/nav";
 import { otherTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "../model/theme";
 
@@ -23,6 +23,15 @@ export function useShellController() {
   useEffect(() => {
     if (authError) router.replace(authError === "SESSION_EXPIRED" ? "/sign-in?reason=expired" : "/sign-in");
   }, [authError, router]);
+
+  const queryClient = useQueryClient();
+  const signOutMutation = useMutation({
+    mutationFn: signOut,
+    onSuccess: () => {
+      queryClient.clear(); // the next person at this browser must not see this session's data
+      router.replace("/sign-in");
+    },
+  });
 
   const [theme, setTheme] = useState<Theme>("light");
   // The boot script already set data-theme before paint; adopt it so React state matches.
@@ -57,6 +66,13 @@ export function useShellController() {
     },
     theme,
     toggleTheme,
+    signOut: {
+      run: () => {
+        signOutMutation.mutate();
+      },
+      isPending: signOutMutation.isPending,
+      error: signOutMutation.error?.message ?? null,
+    },
   };
 }
 
