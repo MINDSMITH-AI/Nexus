@@ -43,7 +43,7 @@ function ProjectsSection({ projects }: { projects: ShellController["projects"] }
   );
 }
 
-export function AppShell({ title, nav, projects, theme, toggleTheme, children }: Props) {
+export function AppShell({ title, nav, projects, theme, toggleTheme, signOut, children }: Props) {
   return (
     <div className="shell">
       <a href="#main" className="shell-skip">
@@ -72,6 +72,16 @@ export function AppShell({ title, nav, projects, theme, toggleTheme, children }:
           </h2>
           <ProjectsSection projects={projects} />
         </section>
+        <div className="shell-foot">
+          {signOut.error && (
+            <p role="alert" className="shell-note">
+              {signOut.error}
+            </p>
+          )}
+          <button type="button" className="shell-item" disabled={signOut.isPending} onClick={signOut.run}>
+            {signOut.isPending ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
       </aside>
       <div className="shell-main">
         <header className="shell-top">

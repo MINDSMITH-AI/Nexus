@@ -11,6 +11,7 @@ const base: ShellController = {
   projects: { items: [], isLoading: false, error: null, isStale: false, retry: vi.fn() },
   theme: "light",
   toggleTheme: vi.fn(),
+  signOut: { run: vi.fn(), isPending: false, error: null },
 };
 
 const renderShell = (over: Partial<ShellController> = {}) =>
@@ -110,5 +111,18 @@ describe("AppShell", () => {
       expect(within(section()).getByText("Billing")).toBeVisible();
       expect(within(section()).getByRole("status")).toHaveTextContent("refresh failed");
     });
+  });
+
+  it("signs out from the sidebar, and says why when it fails", async () => {
+    const run = vi.fn();
+    renderShell({ signOut: { run, isPending: false, error: "Can't reach the API." } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Can't reach the API.");
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it("blocks a second click while signing out", () => {
+    renderShell({ signOut: { run: vi.fn(), isPending: true, error: null } });
+    expect(screen.getByRole("button", { name: "Signing out…" })).toBeDisabled();
   });
 });

@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchProjects } from "../api/projects.api";
+import { fetchProjects, signOut } from "../api/projects.api";
 import { THEME_STORAGE_KEY } from "../model/theme";
 import { useShellController } from "./useShellController";
 
@@ -20,7 +20,11 @@ vi.mock("@/shared/lib/http", () => ({
     }
   },
 }));
-vi.mock("../api/projects.api", () => ({ shellKeys: { projects: ["p"] }, fetchProjects: vi.fn() }));
+vi.mock("../api/projects.api", () => ({
+  shellKeys: { projects: ["p"] },
+  fetchProjects: vi.fn(),
+  signOut: vi.fn(),
+}));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -79,6 +83,17 @@ describe("useShellController", () => {
     renderHook(() => useShellController(), { wrapper });
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith(target);
+    });
+  });
+
+  it("signs out, then goes to the sign-in screen", async () => {
+    vi.mocked(signOut).mockResolvedValue(null);
+    const { result } = renderHook(() => useShellController(), { wrapper });
+    act(() => {
+      result.current.signOut.run();
+    });
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/sign-in");
     });
   });
 });

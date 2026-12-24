@@ -58,7 +58,8 @@
   font-weight: 500;
   text-decoration: none;
 }
-a.shell-item:hover {
+a.shell-item:hover,
+button.shell-item:hover:enabled {
   background: var(--side-hover);
   color: var(--side-ink);
 }
@@ -120,4 +121,21 @@ a.shell-item:hover {
       background 0.15s,
       color 0.15s;
   }
+}
+.shell-foot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--side-line);
+}
+button.shell-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.shell-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
