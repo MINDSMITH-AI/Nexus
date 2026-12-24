@@ -11,6 +11,6 @@ Owns work items and, later, jobs, runners and sandboxes. Code: `apps/api/src/con
 | Policy may pass Plan and Merge for R1 and R2; R3 and R4 always need a person                                      | `domain/work-item.ts` (`POLICY_MAY_PASS`) |
 | Agent-owned stages (Triage, Build, Verify) move on machine facts, never on an approval                            | `domain/work-item.ts` (`allowedSources`)  |
 
-Risk tiers are R1 to R4 as in the design. `packages/contracts` still carries the older R0 to R3 for approvals; they are reconciled when work items get their API (#17).
+Risk tiers are R1 to R4 as in the design, the same scale approvals use (`packages/contracts` `RiskTier`).
 
 Not here yet: persistence and API (#17), jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.

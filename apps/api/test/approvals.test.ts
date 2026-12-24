@@ -181,4 +181,12 @@ describe("approvals", () => {
     const still = await w.call("GET", "/v1/approvals?status=PENDING", approver(owner));
     expect(at(still.body, "items")).toHaveLength(1);
   });
+  it("accepts the design's top tier R4, and the database refuses the retired R0", async () => {
+    const ws = await w.workspace();
+    const a = await request(ws, { riskTier: "R4" });
+    expect(a.riskTier).toBe("R4");
+    await expect(w.sql`UPDATE approvals SET risk_tier = 'R0' WHERE id = ${a.id}::uuid`).rejects.toThrow(
+      /approvals_risk_valid/,
+    );
+  });
 });
