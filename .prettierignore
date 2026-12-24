@@ -7,3 +7,6 @@ pnpm-lock.yaml
 docs/design/*.dc.html
 docs/design/support.js
 docs/product/NEXUS_*.md
+test-results
+playwright-report
+.playwright-mcp

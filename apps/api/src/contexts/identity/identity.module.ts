@@ -3,7 +3,9 @@ import { PRINCIPAL_RESOLVER } from "../../shared/application/principal-resolver.
 import { loadEnv } from "../../shared/config/env.js";
 import { DevHeaderResolver } from "../../shared/infrastructure/principal-resolvers.js";
 import { GovernanceModule } from "../governance/governance.module.js";
+import { WorkspacesModule } from "../workspaces/workspaces.module.js";
 import { PASSWORD_HASHER, SIGN_IN_THROTTLE } from "./application/ports.js";
+import { RegisterOrganizationUseCase } from "./application/register-organization.use-case.js";
 import { GetCurrentPrincipalUseCase, SignOutUseCase } from "./application/session.use-cases.js";
 import { SignInUseCase } from "./application/sign-in.use-case.js";
 import { ORGANIZATION_REPOSITORY, SESSION_REPOSITORY, USER_REPOSITORY } from "./domain/ports.js";
@@ -20,7 +22,7 @@ import { FirstMatchResolver, SessionPrincipalResolver } from "./presentation/ses
 /** Global because it provides PRINCIPAL_RESOLVER, which every context's PrincipalGuard consumes. */
 @Global()
 @Module({
-  imports: [GovernanceModule],
+  imports: [GovernanceModule, WorkspacesModule],
   controllers: [AuthController],
   providers: [
     { provide: USER_REPOSITORY, useClass: PrismaUserRepository },
@@ -29,6 +31,7 @@ import { FirstMatchResolver, SessionPrincipalResolver } from "./presentation/ses
     { provide: PASSWORD_HASHER, useClass: ScryptPasswordHasher },
     { provide: SIGN_IN_THROTTLE, useClass: InMemorySignInThrottle },
     SignInUseCase,
+    RegisterOrganizationUseCase,
     SignOutUseCase,
     GetCurrentPrincipalUseCase,
     SessionPrincipalResolver,

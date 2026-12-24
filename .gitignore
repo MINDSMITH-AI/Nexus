@@ -11,3 +11,6 @@ coverage
 .idea
 .vscode
 apps/api/src/shared/infrastructure/prisma/generated
+test-results
+playwright-report
+.playwright-mcp
