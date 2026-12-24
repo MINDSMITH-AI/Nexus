@@ -9,6 +9,8 @@ export const ErrorCode = z.enum([
   "EMERGENCY_STOP",
   "BUDGET_EXHAUSTED",
   "RATE_LIMITED",
+  "INVALID_CREDENTIALS",
+  "SESSION_EXPIRED",
   "INTERNAL",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

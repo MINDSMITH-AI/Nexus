@@ -20,4 +20,4 @@ The predecessor was single-owner: one global emergency stop, one budget, jobs an
 
 ## Known gap
 
-There is no identity context yet. In production the principal resolver denies everyone (fail closed); development and tests use `x-dev-*` headers. Workspace creation is a use case, not a route, until onboarding exists.
+Superseded by ADR-0005: the identity context now resolves the principal from a session cookie. Outside production the `x-dev-*` headers remain a fallback for development and tests. Workspace creation is a use case, not a route, until onboarding exists.

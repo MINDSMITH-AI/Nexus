@@ -9,6 +9,8 @@ const KIND_STATUS: Record<DomainErrorKind, number> = {
   conflict: 409,
   forbidden: 403,
   policy: 409,
+  unauthenticated: 401,
+  rate_limited: 429,
 };
 
 const BY_STATUS: Record<number, ErrorCode> = {
@@ -29,6 +31,8 @@ const KNOWN_CODES = new Set<string>([
   "EMERGENCY_STOP",
   "BUDGET_EXHAUSTED",
   "RATE_LIMITED",
+  "INVALID_CREDENTIALS",
+  "SESSION_EXPIRED",
   "INTERNAL",
 ]);
 

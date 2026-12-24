@@ -15,9 +15,9 @@ export type AuthenticatedRequest = FastifyRequest & { principal?: Principal };
 export class PrincipalGuard implements CanActivate {
   constructor(@Inject(PRINCIPAL_RESOLVER) private readonly resolver: PrincipalResolver) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const principal = this.resolver.resolve(request.headers);
+    const principal = await this.resolver.resolve(request.headers);
     if (!principal) throw new UnauthorizedException("Sign in required");
     request.principal = principal;
     return true;
