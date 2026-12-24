@@ -44,12 +44,17 @@ async function request<S extends z.ZodType>(path: string, schema: S, init: Reque
 export const getJson = <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal) =>
   request(path, schema, signal ? { signal } : {});
 
-/** `body` undefined sends no body at all (Fastify rejects an empty JSON body). */
-export const postJson = <S extends z.ZodType>(path: string, body: unknown, schema: S) =>
-  request(
-    path,
-    schema,
-    body === undefined
-      ? { method: "POST" }
-      : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
-  );
+const send =
+  (method: "POST" | "PUT") =>
+  <S extends z.ZodType>(path: string, body: unknown, schema: S) =>
+    request(
+      path,
+      schema,
+      // `body` undefined sends no body at all (Fastify rejects an empty JSON body).
+      body === undefined
+        ? { method }
+        : { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
+    );
+
+export const postJson = send("POST");
+export const putJson = send("PUT");

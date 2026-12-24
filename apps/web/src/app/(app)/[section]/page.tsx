@@ -3,9 +3,11 @@ import { NAV_ITEMS } from "@/features/shell/model/nav";
 
 export const dynamicParams = false;
 
+const BUILT = new Set(["work-items", "settings"]);
+
 export function generateStaticParams() {
   // Sections with a real screen have their own route folder.
-  return NAV_ITEMS.filter((item) => item.slug !== "" && item.slug !== "work-items").map((item) => ({
+  return NAV_ITEMS.filter((item) => item.slug !== "" && !BUILT.has(item.slug)).map((item) => ({
     section: item.slug,
   }));
 }
