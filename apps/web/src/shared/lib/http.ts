@@ -1,7 +1,8 @@
 import { ApiError } from "@nexus/contracts";
 import type { z } from "zod";
 
-const BASE = process.env["NEXT_PUBLIC_API_URL"] ?? "http://127.0.0.1:8787";
+// Same origin: next.config.ts proxies /api to the API, so the SameSite=Lax session cookie stays first-party (ADR-0005).
+const BASE = "/api";
 
 export class ApiRequestError extends Error {
   constructor(

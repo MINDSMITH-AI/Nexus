@@ -19,6 +19,6 @@ ADR-0004 left a known gap: no identity context, so production denies everyone an
 
 ## Consequences
 
-- Cookie auth means state-changing routes need CSRF care: `SameSite=Lax` plus JSON-only bodies for now; add an explicit token before any cross-site embedding.
+- Cookie auth means state-changing routes need CSRF care: `SameSite=Lax` plus JSON-only bodies for now; add an explicit token before any cross-site embedding. The web app therefore reaches the API on its own origin (`/api/*`, a Next.js rewrite to `API_URL`); the API sends no CORS headers.
 - Sessions are in Postgres, so horizontal scale needs nothing extra; if lookup load grows, cache by token hash with a short TTL.
 - The `x-dev-*` resolver stays for tests/development until the session resolver replaces it in the sign-in issue.
