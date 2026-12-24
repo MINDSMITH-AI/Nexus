@@ -1,0 +1,16 @@
+# Execution
+
+Owns work items and, later, jobs, runners and sandboxes. Code: `apps/api/src/contexts/execution`. Design: `docs/design/NEXUS Factory.dc.html` (Work items, Gates).
+
+| Rule                                                                                                              | Where                                     |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| A work item moves Intake, Triage, Plan, Build, Verify, Accept, Merge, Release, Live, one stage at a time          | `domain/work-item.ts` (`nextStages`)      |
+| Only two moves go back: a failed verification and a rejected acceptance both return to Build                      | `domain/work-item.ts` (`REWORK`)          |
+| Every move records the event that caused it (approval, policy, runner, CI, GitHub); a move without one is refused | `domain/work-item.ts` (`transition`)      |
+| Intake, Plan, Accept, Merge and Release are gates: only a person's approval moves the item on                     | `domain/work-item.ts` (`allowedSources`)  |
+| Policy may pass Plan and Merge for R1 and R2; R3 and R4 always need a person                                      | `domain/work-item.ts` (`POLICY_MAY_PASS`) |
+| Agent-owned stages (Triage, Build, Verify) move on machine facts, never on an approval                            | `domain/work-item.ts` (`allowedSources`)  |
+
+Risk tiers are R1 to R4 as in the design. `packages/contracts` still carries the older R0 to R3 for approvals; they are reconciled when work items get their API (#17).
+
+Not here yet: persistence and API (#17), jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.
