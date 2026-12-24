@@ -13,6 +13,8 @@ export default defineConfig(
       "**/generated/**",
       "docs/design/**",
       "**/next-env.d.ts",
+      "**/test-results/**",
+      ".impeccable/**",
     ],
   },
   js.configs.recommended,

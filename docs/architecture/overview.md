@@ -37,4 +37,4 @@ The execution and governance logic is ported from the earlier Fort-Nexus reposit
 ## Cross-cutting
 
 - `shared/domain`: `DomainError`, `Principal` + permissions, `Clock`. `shared/application`: `TransactionRunner`, `EventBus`, `PrincipalResolver`. `shared/infrastructure`: Prisma (transactions via `AsyncLocalStorage`), clock, in-process event bus. `shared/http`: principal guard, error filter, Zod pipe.
-- Tests: `src/**/*.test.ts` are pure unit tests; `test/**` run against a real PostgreSQL 18 (Testcontainers, every migration applied). Docker must be running. On Colima: `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_RYUK_DISABLED=true pnpm test`.
+- Tests: `src/**/*.test.ts` are pure unit tests; `test/**` run against a real PostgreSQL 18 (Testcontainers, every migration applied). Docker must be running. On Colima: `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_RYUK_DISABLED=true pnpm verify` (Turborepo passes both variables through).

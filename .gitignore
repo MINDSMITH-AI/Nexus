@@ -14,3 +14,7 @@ apps/api/src/shared/infrastructure/prisma/generated
 test-results
 playwright-report
 .playwright-mcp
+*.tsbuildinfo
+.impeccable
+# Written by `next dev`; AGENTS.md at the root is the single source of rules.
+apps/web/AGENTS.md
