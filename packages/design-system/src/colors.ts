@@ -67,11 +67,3 @@ export const color = Object.fromEntries(Object.keys(lightColors).map((k) => [k, 
   ColorToken,
   string
 >;
-
-const block = (selector: string, tokens: Record<string, string>) =>
-  `${selector}{${Object.entries(tokens)
-    .map(([k, v]) => `--${k}:${v}`)
-    .join(";")}}`;
-
-/** Light on `:root`, dark on `[data-theme=dark]`. Inject once in the root layout. */
-export const themeCss = `${block(":root", lightColors)}\n${block("[data-theme=dark]", darkColors)}`;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { darkColors, lightColors, themeCss, type ColorToken } from "./colors";
+import { darkColors, lightColors, type ColorToken } from "./colors";
+import { themeCss } from "./theme";
 
 const channel = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const luminance = (hex: string) => {
