@@ -20,8 +20,9 @@ model Workspace {
   timezone  String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  projects Project[]
-  controls GovernanceControls?
+  projects     Project[]
+  controls     GovernanceControls?
+  organization Organization?
 
   @@map("workspaces")
 }
@@ -58,15 +59,15 @@ model GovernanceControls {
 // Reserve-then-settle ledger for every model call and agent run. A row counts as spent from the moment it is
 // reserved (its whole cap) until it settles to the measured cost. source_id has no FK: it lives in another context.
 model SpendEntry {
-  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  workspaceId     String    @map("workspace_id") @db.Uuid
-  projectId       String    @map("project_id") @db.Uuid
-  source          String
-  sourceId        String    @map("source_id") @db.Uuid
-  reservedMicros  BigInt    @map("reserved_micros")
-  costMicros      BigInt?   @map("cost_micros")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  settledAt       DateTime? @map("settled_at") @db.Timestamptz(6)
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  projectId      String    @map("project_id") @db.Uuid
+  source         String
+  sourceId       String    @map("source_id") @db.Uuid
+  reservedMicros BigInt    @map("reserved_micros")
+  costMicros     BigInt?   @map("cost_micros")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt      DateTime? @map("settled_at") @db.Timestamptz(6)
 
   @@unique([source, sourceId])
   @@index([workspaceId, createdAt])
@@ -112,4 +113,63 @@ model AuditRecord {
   @@index([workspaceId, occurredAt])
   @@index([resourceType, resourceId])
   @@map("audit_records")
+}
+
+// ── identity context ──
+// An organization is the identity face of a workspace (organizations.id = workspaces.id), so memberships and
+// sessions carry workspace_id like every tenant table. Users are global. Session tokens are never stored, only
+// their sha256 (ADR-0005).
+
+model User {
+  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email        String   @unique
+  displayName  String   @map("display_name")
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  memberships Membership[]
+  sessions    Session[]
+
+  @@map("users")
+}
+
+model Organization {
+  id   String @id @db.Uuid
+  name String
+
+  workspace   Workspace    @relation(fields: [id], references: [id])
+  memberships Membership[]
+  sessions    Session[]
+
+  @@map("organizations")
+}
+
+model Membership {
+  workspaceId String   @map("workspace_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  role        String
+  joinedAt    DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [workspaceId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [workspaceId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("sessions")
 }
