@@ -15,14 +15,10 @@ export class ApiRequestError extends Error {
 }
 
 /** The only place the web app calls fetch. Every response is parsed against its contract. */
-export async function getJson<S extends z.ZodType>(
-  path: string,
-  schema: S,
-  signal?: AbortSignal,
-): Promise<z.infer<S>> {
+async function request<S extends z.ZodType>(path: string, schema: S, init: RequestInit): Promise<z.infer<S>> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, { credentials: "include", ...(signal ? { signal } : {}) });
+    res = await fetch(`${BASE}${path}`, { credentials: "include", ...init });
   } catch {
     throw new ApiRequestError("Can't reach the API.", 0, "UNREACHABLE");
   }
@@ -44,3 +40,13 @@ export async function getJson<S extends z.ZodType>(
     );
   return parsed.data;
 }
+
+export const getJson = <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal) =>
+  request(path, schema, signal ? { signal } : {});
+
+export const postJson = <S extends z.ZodType>(path: string, body: unknown, schema: S) =>
+  request(path, schema, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
