@@ -3,7 +3,6 @@ import { uiCss } from "@nexus/ui";
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { ShellScreen } from "@/features/shell/ShellScreen";
 import { themeBootScript } from "@/features/shell/model/theme";
 import { QueryProvider } from "@/shared/providers/QueryProvider";
 
@@ -28,9 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           font: `400 ${fontSize.base}/1.45 ${fontFamily.sans}`,
         }}
       >
-        <QueryProvider>
-          <ShellScreen>{children}</ShellScreen>
-        </QueryProvider>
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

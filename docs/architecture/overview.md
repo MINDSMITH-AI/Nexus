@@ -28,7 +28,7 @@ Contexts call each other only through application-level interfaces, domain event
 
 ## Frontend
 
-`apps/web` (Next.js) uses the Controller Hook pattern per feature: `api/` (typed calls) → `hooks/use<Feature>Controller` (state, queries, mutations) → `components/` (presentational). TanStack Query owns server state. See `src/features/health` for the reference.
+`apps/web` (Next.js) uses the Controller Hook pattern per feature: `api/` (typed calls) → `hooks/use<Feature>Controller` (state, queries, mutations) → `components/` (presentational). TanStack Query owns server state. See `src/features/health` for the reference. Routes under `app/(app)/` render inside the shell and need a session (a 401 sends the browser to `/sign-in`); `/sign-in` (`src/features/sign-in`) sits outside it. The browser calls the API only through `/api/*` on the web origin.
 
 ## Where the engine comes from
 

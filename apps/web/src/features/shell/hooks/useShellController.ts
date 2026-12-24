@@ -1,8 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { ApiRequestError } from "@/shared/lib/http";
 import { fetchProjects, shellKeys } from "../api/projects.api";
 import { isActive, NAV_ITEMS, navHref, titleFor } from "../model/nav";
 import { otherTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "../model/theme";
@@ -14,6 +15,14 @@ export function useShellController() {
     queryKey: shellKeys.projects,
     queryFn: ({ signal }) => fetchProjects(signal),
   });
+
+  // The shell is the signed-in area: without a session the API answers 401 and the person belongs on /sign-in.
+  const router = useRouter();
+  const authError =
+    projects.error instanceof ApiRequestError && projects.error.status === 401 ? projects.error.code : null;
+  useEffect(() => {
+    if (authError) router.replace(authError === "SESSION_EXPIRED" ? "/sign-in?reason=expired" : "/sign-in");
+  }, [authError, router]);
 
   const [theme, setTheme] = useState<Theme>("light");
   // The boot script already set data-theme before paint; adopt it so React state matches.

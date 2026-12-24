@@ -6,8 +6,19 @@ export const fontSize = {
   md: "14px",
   lg: "15px",
   xl: "17px",
+  "2xl": "24px",
+  "3xl": "30px",
 } as const;
-export const space = { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px" } as const;
+export const space = {
+  1: "4px",
+  2: "8px",
+  3: "12px",
+  4: "16px",
+  5: "20px",
+  6: "24px",
+  8: "32px",
+  10: "40px",
+} as const;
 export const radius = { xs: "3px", sm: "4px", md: "6px", lg: "8px", xl: "10px", full: "50%" } as const;
 export const layout = { sidebarWidth: "240px" } as const;
 
