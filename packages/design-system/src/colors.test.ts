@@ -25,6 +25,9 @@ const pairs: [ColorToken, ColorToken][] = [
   ["rfg", "r3"],
   ["rfg", "r4"],
   ["log-ink", "log"],
+  ["side-ink", "side"],
+  ["side-ink2", "side"],
+  ["side-ink3", "side"],
 ];
 
 describe("colour tokens", () => {

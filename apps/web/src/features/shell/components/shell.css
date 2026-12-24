@@ -1,0 +1,123 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.shell-skip {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+}
+.shell-skip:focus {
+  top: var(--space-2);
+}
+.shell-side {
+  background: var(--side);
+  color: var(--side-ink2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+}
+.shell-side :focus-visible {
+  outline: 2px solid var(--side-focus);
+  outline-offset: 2px;
+}
+.shell-brand {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--side-line);
+  font-weight: 600;
+  color: var(--side-ink);
+}
+.shell-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-head {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--side-ink3);
+}
+.shell-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--side-ink2);
+  font-weight: 500;
+  text-decoration: none;
+}
+a.shell-item:hover {
+  background: var(--side-hover);
+  color: var(--side-ink);
+}
+.shell-item.on {
+  background: var(--side-on);
+  color: var(--side-ink);
+}
+.shell-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ok);
+  flex: none;
+}
+.shell-note {
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--side-ink3);
+}
+.shell-retry {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--side-line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--side-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.shell-main {
+  min-width: 0;
+}
+.shell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.shell-title {
+  margin: 0;
+  font-weight: 600;
+}
+.shell-main main {
+  padding: var(--space-5);
+}
+.shell-main main:focus {
+  outline: none;
+}
+.shell-state {
+  padding: var(--space-5);
+  color: var(--ink2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell-item {
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+}

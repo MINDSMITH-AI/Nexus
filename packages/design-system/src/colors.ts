@@ -2,6 +2,13 @@
 export const lightColors = {
   bg: "#f4f6f9",
   side: "#0d1526",
+  "side-ink": "#f1f4f9",
+  "side-ink2": "#b9c2d1",
+  "side-ink3": "#8b96ab",
+  "side-line": "rgba(255,255,255,.1)",
+  "side-hover": "rgba(255,255,255,.06)",
+  "side-on": "rgba(255,255,255,.12)",
+  "side-focus": "#9dbcff",
   surface: "#ffffff",
   sunken: "#eef1f5",
   line: "#dce1e8",
@@ -31,10 +38,17 @@ export const lightColors = {
 
 export type ColorToken = keyof typeof lightColors;
 
-// The design leaves log-ink/log-dim unchanged in dark (the log pane is dark in both themes).
+// The design leaves the sidebar ink/overlay tokens and log-ink/log-dim unchanged in dark (the log pane is dark in both themes).
 export const darkColors: Record<ColorToken, string> = {
   bg: "#0e1115",
   side: "#080a0e",
+  "side-ink": lightColors["side-ink"],
+  "side-ink2": lightColors["side-ink2"],
+  "side-ink3": lightColors["side-ink3"],
+  "side-line": lightColors["side-line"],
+  "side-hover": lightColors["side-hover"],
+  "side-on": lightColors["side-on"],
+  "side-focus": lightColors["side-focus"],
   surface: "#151920",
   sunken: "#1b2029",
   line: "#262c36",
