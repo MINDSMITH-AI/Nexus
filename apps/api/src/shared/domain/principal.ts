@@ -1,6 +1,16 @@
 import { forbidden } from "./errors.js";
 
-export type Role = "admin" | "approver" | "viewer";
+/** The roles of the Factory design (Settings, People). An organization owner signs in as `admin`. */
+export const ROLES = [
+  "admin",
+  "tech_lead",
+  "product_owner",
+  "developer",
+  "release_owner",
+  "platform_owner",
+  "viewer",
+] as const;
+export type Role = (typeof ROLES)[number];
 
 /** Who is calling and for which tenant. Authentication (identity context) produces it; use cases only consume it. */
 export type Principal = {
@@ -10,12 +20,30 @@ export type Principal = {
 };
 
 export type Permission =
-  "workspace.read" | "project.write" | "governance.read" | "governance.control" | "approval.decide";
+  | "workspace.read"
+  | "project.write"
+  | "governance.read"
+  | "governance.control"
+  | "approval.decide"
+  /** Deciding an R3 or R4 approval: admin and tech lead only. */
+  | "approval.decide.high_risk";
 
+const READ = ["workspace.read", "governance.read"] as const;
+const DECIDE = [...READ, "approval.decide"] as const;
+
+/**
+ * Admin: everything. Tech lead: plan approval, R3 and R4. Product owner: readiness, acceptance. Developer:
+ * permission prompts. Release owner: release go or no-go. Platform owner: gate and safety-control changes.
+ * Viewer: read only. Which kind of decision each role owns is narrowed further when gates carry a kind.
+ */
 const GRANTS: Record<Role, readonly Permission[]> = {
-  admin: ["workspace.read", "project.write", "governance.read", "governance.control", "approval.decide"],
-  approver: ["workspace.read", "governance.read", "approval.decide"],
-  viewer: ["workspace.read", "governance.read"],
+  admin: [...DECIDE, "approval.decide.high_risk", "project.write", "governance.control"],
+  tech_lead: [...DECIDE, "approval.decide.high_risk"],
+  product_owner: DECIDE,
+  developer: DECIDE,
+  release_owner: DECIDE,
+  platform_owner: [...DECIDE, "governance.control"],
+  viewer: READ,
 };
 
 export const can = (p: Principal, permission: Permission): boolean =>

@@ -1,6 +1,15 @@
 import { conflict, notFound, validation } from "../../../shared/domain/errors.js";
 
-export type MemberRole = "owner" | "admin" | "approver" | "viewer";
+/** `owner` is the founder's standing (at least one must remain); the rest are the roles of the Factory design. */
+export type MemberRole =
+  | "owner"
+  | "admin"
+  | "tech_lead"
+  | "product_owner"
+  | "developer"
+  | "release_owner"
+  | "platform_owner"
+  | "viewer";
 
 export type Membership = {
   readonly userId: string;

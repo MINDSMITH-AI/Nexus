@@ -29,10 +29,12 @@ describe("emergency stop and budget", () => {
     });
   });
 
-  it("only an admin controls it; the change is audited once and repeating it records nothing", async () => {
+  it("only an admin or platform owner controls it; the change is audited once and repeating it records nothing", async () => {
     const ws = await w.workspace();
     const viewer = { workspaceId: ws, roles: ["viewer" as const] };
-    const approver = { workspaceId: ws, roles: ["approver" as const] };
+    const approver = { workspaceId: ws, roles: ["tech_lead" as const] };
+    const platform = { workspaceId: ws, roles: ["platform_owner" as const] };
+    expect((await w.call("GET", "/v1/governance", platform)).status).toBe(200);
     expect((await w.call("PUT", "/v1/governance/emergency-stop", viewer, { engaged: true })).status).toBe(
       403,
     );

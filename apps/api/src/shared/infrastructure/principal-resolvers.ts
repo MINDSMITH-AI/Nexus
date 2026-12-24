@@ -1,7 +1,6 @@
 import type { PrincipalResolver } from "../application/principal-resolver.js";
-import type { Principal, Role } from "../domain/principal.js";
+import { ROLES, type Principal, type Role } from "../domain/principal.js";
 
-const ROLES: readonly Role[] = ["admin", "approver", "viewer"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const one = (v: string | string[] | undefined): string | undefined => (Array.isArray(v) ? v[0] : v);
 

@@ -27,7 +27,7 @@ describe("approvals", () => {
       correlationId: randomUUID(),
       ...over,
     });
-  const approver = (workspaceId: string) => ({ workspaceId, user: "alex", roles: ["approver" as const] });
+  const approver = (workspaceId: string) => ({ workspaceId, user: "alex", roles: ["tech_lead" as const] });
 
   it("asking twice for the same action returns the same approval and records one request", async () => {
     const ws = await w.workspace();
@@ -188,5 +188,33 @@ describe("approvals", () => {
     await expect(w.sql`UPDATE approvals SET risk_tier = 'R0' WHERE id = ${a.id}::uuid`).rejects.toThrow(
       /approvals_risk_valid/,
     );
+  });
+
+  it("R3 and R4 are decided by a tech lead or admin; other deciding roles are refused and nothing changes", async () => {
+    const ws = await w.workspace();
+    for (const riskTier of ["R3", "R4"] as const) {
+      const a = await request(ws, { riskTier, subjectId: randomUUID() });
+      const body = { decision: "approve", actionHash: a.actionHash };
+      for (const role of ["product_owner", "developer", "release_owner", "platform_owner"] as const)
+        expect(
+          (await w.call("POST", `/v1/approvals/${a.id}/decision`, { workspaceId: ws, roles: [role] }, body))
+            .status,
+        ).toBe(403);
+      const pending = await w.call("GET", "/v1/approvals?status=PENDING", approver(ws));
+      expect(itemsOf(pending.body).map((x) => at(x, "id"))).toContain(a.id);
+      expect((await w.call("POST", `/v1/approvals/${a.id}/decision`, approver(ws), body)).status).toBe(200);
+    }
+  });
+
+  it("a developer decides an R2 approval", async () => {
+    const ws = await w.workspace();
+    const a = await request(ws, { riskTier: "R2" });
+    const r = await w.call(
+      "POST",
+      `/v1/approvals/${a.id}/decision`,
+      { workspaceId: ws, roles: ["developer"] },
+      { decision: "deny", actionHash: a.actionHash },
+    );
+    expect(r.status).toBe(200);
   });
 });

@@ -103,6 +103,9 @@ export class DecideApprovalUseCase {
       const controls = await this.controls.lockShared(workspaceId);
       const current = await this.approvals.findForUpdate(workspaceId, input.approvalId);
       if (!current) throw notFound("Approval");
+      // R3 and R4 are the tech lead's (or an admin's) to decide, either way.
+      if (current.riskTier === "R3" || current.riskTier === "R4")
+        authorize(ctx.principal, "approval.decide.high_risk");
       const result = decide(current, {
         decision: input.decision,
         actionHash: input.actionHash,
