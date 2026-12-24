@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { authorize, can, ROLES, type Permission, type Principal, type Role } from "./principal.js";
+
+const as = (...roles: Role[]): Principal => ({ userId: "u", workspaceId: "w", roles });
+
+/** The whole matrix, written out: a change to a grant must change this table too. */
+const MAY: Record<Role, Permission[]> = {
+  admin: [
+    "workspace.read",
+    "governance.read",
+    "approval.decide",
+    "approval.decide.high_risk",
+    "project.write",
+    "governance.control",
+  ],
+  tech_lead: ["workspace.read", "governance.read", "approval.decide", "approval.decide.high_risk"],
+  product_owner: ["workspace.read", "governance.read", "approval.decide"],
+  developer: ["workspace.read", "governance.read", "approval.decide"],
+  release_owner: ["workspace.read", "governance.read", "approval.decide"],
+  platform_owner: ["workspace.read", "governance.read", "approval.decide", "governance.control"],
+  viewer: ["workspace.read", "governance.read"],
+};
+const ALL = MAY.admin;
+
+describe("role permissions", () => {
+  for (const role of ROLES)
+    for (const permission of ALL) {
+      const allowed = MAY[role].includes(permission);
+      it(`${role} ${allowed ? "may" : "may not"} ${permission}`, () => {
+        expect(can(as(role), permission)).toBe(allowed);
+        if (allowed) authorize(as(role), permission);
+        else
+          expect(() => {
+            authorize(as(role), permission);
+          }).toThrow();
+      });
+    }
+
+  it("no roles means no access, and several roles add up", () => {
+    expect(can(as(), "workspace.read")).toBe(false);
+    expect(can(as("viewer", "platform_owner"), "governance.control")).toBe(true);
+    expect(can(as("viewer", "developer"), "approval.decide.high_risk")).toBe(false);
+  });
+});
