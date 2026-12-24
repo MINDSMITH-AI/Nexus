@@ -13,4 +13,6 @@ Owns work items and, later, jobs, runners and sandboxes. Code: `apps/api/src/con
 
 Risk tiers are R1 to R4 as in the design, the same scale approvals use (`packages/contracts` `RiskTier`).
 
-Not here yet: persistence and API (#17), jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.
+HTTP: `POST /v1/work-items`, `GET /v1/work-items?projectId=`, `GET /v1/work-items/:id`. Creating needs `work_item.write` (admin, tech lead, product owner, developer) and is audited; a project of another tenant is a 404.
+
+Not here yet: storing and exposing transitions (comes with the first use case that moves an item), jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.
