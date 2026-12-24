@@ -1,0 +1,65 @@
+.set-view {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1480px;
+}
+.set-view h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.set-ph {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.set-ph h2,
+.set-confirm h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.set-body {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+}
+.set-p {
+  margin: 0;
+  line-height: 1.5;
+}
+.set-num {
+  font-variant-numeric: tabular-nums;
+}
+.set-confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-md);
+  background: var(--bad-bg);
+}
+.set-acts,
+.set-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.set-cap {
+  width: 140px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
