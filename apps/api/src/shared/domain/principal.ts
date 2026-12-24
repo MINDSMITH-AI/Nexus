@@ -22,6 +22,8 @@ export type Principal = {
 export type Permission =
   | "workspace.read"
   | "project.write"
+  /** Bringing work into the factory: the people who own intake and planning, and developers. */
+  | "work_item.write"
   | "governance.read"
   | "governance.control"
   | "approval.decide"
@@ -37,10 +39,10 @@ const DECIDE = [...READ, "approval.decide"] as const;
  * Viewer: read only. Which kind of decision each role owns is narrowed further when gates carry a kind.
  */
 const GRANTS: Record<Role, readonly Permission[]> = {
-  admin: [...DECIDE, "approval.decide.high_risk", "project.write", "governance.control"],
-  tech_lead: [...DECIDE, "approval.decide.high_risk"],
-  product_owner: DECIDE,
-  developer: DECIDE,
+  admin: [...DECIDE, "approval.decide.high_risk", "project.write", "work_item.write", "governance.control"],
+  tech_lead: [...DECIDE, "approval.decide.high_risk", "work_item.write"],
+  product_owner: [...DECIDE, "work_item.write"],
+  developer: [...DECIDE, "work_item.write"],
   release_owner: DECIDE,
   platform_owner: [...DECIDE, "governance.control"],
   viewer: READ,
