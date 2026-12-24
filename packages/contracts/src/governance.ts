@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const RiskTier = z.enum(["R0", "R1", "R2", "R3"]);
+/** R1 labels and layout, R2 a small feature, R3 data model and core logic, R4 payments, security, migrations. */
+export const RiskTier = z.enum(["R1", "R2", "R3", "R4"]);
 export type RiskTier = z.infer<typeof RiskTier>;
 
 export const SpendSource = z.enum(["AGENT_RUN", "JOB_DRAFT", "TRIAGE", "PLAN", "REVIEW"]);

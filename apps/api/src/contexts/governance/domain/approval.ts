@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { conflict, policy, validation } from "../../../shared/domain/errors.js";
 import { STOP_MESSAGE } from "./controls.js";
 
-export type RiskTier = "R0" | "R1" | "R2" | "R3";
+export type RiskTier = "R1" | "R2" | "R3" | "R4";
 export type ApprovalStatus = "PENDING" | "APPROVED" | "DENIED" | "EXPIRED" | "EXECUTED" | "FAILED";
 export type Decision = "approve" | "deny";
 
