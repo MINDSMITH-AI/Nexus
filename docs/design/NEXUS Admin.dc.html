@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#f4f6f9}
+.nx{--bg:#f4f6f9;--side:#0d1526;--surface:#ffffff;--sunken:#eef1f5;--line:#dce1e8;--line2:#c0c8d3;--ink:#0f1b33;--ink2:#3a4558;--ink3:#566175;--agent:#1b57c9;--agent-bg:#e6eefd;--human:#a34707;--human-bg:#fdeee0;--human-solid:#cf6410;--ok:#17703f;--ok-bg:#e1f2e7;--bad:#b12f25;--bad-bg:#fbe7e4;--btn:#0f1b33;--btn-fg:#ffffff;--r3:#566175;--r4:#0f1b33;--rfg:#ffffff;--log:#11151b;--log-ink:#d3d9e1;--log-dim:#8b95a3;--shadow:0 1px 2px rgba(20,24,31,.06),0 12px 32px -12px rgba(20,24,31,.25);
+  height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr);background:var(--bg);color:var(--ink);font:400 13.5px/1.45 'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;scrollbar-color:var(--line2) transparent;scrollbar-width:thin}
+.nx[data-theme=dark]{--bg:#0e1115;--side:#080a0e;--surface:#151920;--sunken:#1b2029;--line:#262c36;--line2:#3a424f;--ink:#eceff3;--ink2:#b9c0ca;--ink3:#929ba8;--agent:#85adff;--agent-bg:#16284a;--human:#f3a765;--human-bg:#38230f;--human-solid:#f3a765;--ok:#62cd90;--ok-bg:#112d1d;--bad:#f28b81;--bad-bg:#3a1613;--btn:#eceff3;--btn-fg:#0e1115;--r3:#929ba8;--r4:#eceff3;--rfg:#0e1115;--log:#0a0c10;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 36px -12px rgba(0,0,0,.8)}
+:where(.nx) *{box-sizing:border-box}
+.nx ::selection{background:var(--agent-bg);color:var(--ink)}
+.nx :focus-visible{outline:2px solid var(--agent);outline-offset:2px}
+:where(.nx) :where(button,input,select,textarea){font:inherit;color:inherit}
+:where(.nx) :where(h1,h2,h3,p,ol,ul,dl,dd){margin:0;padding:0}
+:where(.nx) :where(ol,ul){list-style:none}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink3)}
+.s12{font-size:12px}
+.b5{font-weight:500}
+
+.side{--s-ink:#f1f4f9;--s-ink2:#b9c2d1;--s-ink3:#8b96ab;--s-line:rgba(255,255,255,.1);background:var(--side);color:var(--s-ink2);display:flex;flex-direction:column;padding:14px 10px 12px;gap:14px;min-height:0;overflow-y:auto;scrollbar-color:rgba(255,255,255,.2) transparent}
+.side :focus-visible{outline-color:#9dbcff}
+.org{display:flex;align-items:center;gap:10px;padding:2px 8px 12px;border-bottom:1px solid var(--s-line)}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:#ffffff;color:#0d1526;display:grid;place-items:center;flex:none}
+.org-name{font-weight:600;color:var(--s-ink);line-height:1.25}
+.org-sub{font-size:12px;color:var(--s-ink3);line-height:1.25}
+.side h2{font-size:12px;font-weight:500;color:var(--s-ink3);padding:0 10px 6px}
+.side .navh{padding:14px 10px 6px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--s-ink2);font-weight:500;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.nv:hover{background:rgba(255,255,255,.06);color:var(--s-ink)}
+.nv.on{background:rgba(255,255,255,.12);color:#ffffff}
+.nv .cnt{margin-left:auto;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#f3a765;color:#1f1203;font-size:12px;font-weight:600;display:grid;place-items:center}
+.nv .tag{margin-left:auto;font-size:12px;font-weight:400;color:var(--s-ink3)}
+.nv.on .tag,.nv:hover .tag{color:var(--s-ink2)}
+.nv .pd{width:8px;height:8px;border-radius:50%;margin:0 4px;flex:none;background:#62cd90}
+.nv .pd.todo{background:transparent;box-shadow:inset 0 0 0 1.5px var(--s-ink3)}
+.sel{height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);padding:0 6px;cursor:pointer}
+.inp.sm{height:30px;width:110px;text-align:right}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.prog{display:flex;gap:3px;min-width:90px}
+.prog i{flex:1;height:8px;border-radius:2px;background:var(--sunken)}
+.prog i.on{background:var(--agent)}
+.steps li{border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}
+.stepb{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 16px;border:0;background:none;text-align:left;cursor:pointer;transition:background .15s}
+.stepb:hover{background:var(--sunken)}
+.sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink3)}
+.steps .cur .sn{background:var(--btn);color:var(--btn-fg);box-shadow:none}
+.steps .done .sn{background:var(--ok);color:var(--surface);box-shadow:none}
+.steps .n{font-weight:500}.steps .todo .n{color:var(--ink3);font-weight:400}
+.steps .d{font-size:12px;color:var(--ink3);overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover{background:var(--sunken)}
+.choice.on{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn);background:var(--surface)}
+.choice .t{font-weight:600}.choice .d{font-size:12px;color:var(--ink3);line-height:1.4}
+.chk .mk.mk-none{visibility:hidden}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lvl{display:flex;gap:4px}.lvl i{width:22px;height:8px;border-radius:2px;background:var(--sunken)}.lvl i.on{background:var(--ink)}
+.org{width:100%;border:0;border-bottom:1px solid var(--s-line);background:none;text-align:left;cursor:pointer;color:inherit}
+.org .ic{margin-left:auto;color:var(--s-ink3)}
+.orgmenu{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--s-line)}
+a.nv{text-decoration:none}
+.mt{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;min-width:70px}
+.mt i{display:block;height:100%;background:var(--agent);border-radius:3px}.mt i.hot{background:var(--human-solid)}.mt i.full{background:var(--bad)}
+.use{display:grid;grid-template-columns:120px minmax(0,1fr) 130px;gap:10px;align-items:center;padding:6px 0}
+.use .v{text-align:right;font-size:12px;color:var(--ink2)}
+.warn{border:0;cursor:pointer}
+.ann{display:flex;gap:10px;align-items:center;padding:8px 24px;background:var(--sunken);border-bottom:1px solid var(--line);color:var(--ink2)}
+.nv{height:30px}
+.sk{display:block;height:14px;border-radius:6px;background:var(--sunken)}
+@media (prefers-reduced-motion:no-preference){.sk{animation:nxlive 1.4s ease-in-out infinite}}
+.cmt{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cmt .av{width:28px;height:28px;border-radius:50%;background:var(--sunken);color:var(--ink2);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.cmt p{margin-top:2px;line-height:1.5;max-width:70ch}
+.side-foot{margin-top:auto;padding:10px 10px 0;border-top:1px solid var(--s-line);display:flex;justify-content:space-between;font-size:12px;color:var(--s-ink3)}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--ink3);white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .ic{width:12px;height:12px}
+.search{margin-left:auto;position:relative;width:240px}
+.search .ic{position:absolute;left:10px;top:8px;color:var(--ink3)}
+.search input{width:100%;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px 0 32px}
+.search input::placeholder,.inp::placeholder{color:var(--ink3)}
+.scroll{flex:1;min-height:0;overflow:auto}
+.view{padding:24px 24px 40px;max-width:1480px;display:grid;gap:16px}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vh h1{font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.btn{height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{background:var(--sunken)}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.btn-p:hover{background:var(--btn);opacity:.86}
+.btn-q{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn-d{color:var(--bad)}
+.btn-i{width:32px;padding:0;justify-content:center}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--ink2);color:var(--surface);font-size:11px;font-weight:600;display:grid;place-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{height:30px;padding:0 12px;border:0;background:transparent;color:var(--ink2);font-weight:500;cursor:pointer}
+.seg button.on{background:var(--btn);color:var(--btn-fg)}
+.chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.chip:hover{background:var(--sunken)}
+.chip.on{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.chip .num{opacity:.75}
+.lnk{border:0;background:none;padding:0;color:var(--ink);font-weight:500;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.lnk:hover{text-decoration-color:var(--ink)}
+.tog{width:34px;height:20px;border-radius:10px;border:0;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.tog.on{background:var(--ok)}.tog.on::after{transform:translateX(14px)}
+.tog:disabled{opacity:.55;cursor:not-allowed}
+
+.st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:500;white-space:nowrap}
+.st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.st-agent{background:var(--agent-bg);color:var(--agent)}
+.st-human{background:var(--human-bg);color:var(--human)}
+.st-human::before{border-radius:1px;transform:rotate(45deg)}
+.st-ok{background:var(--ok-bg);color:var(--ok)}
+.st-bad{background:var(--bad-bg);color:var(--bad)}
+.st-idle{background:var(--sunken);color:var(--ink2)}
+.st-idle::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+@media (prefers-reduced-motion:no-preference){.live::before{animation:nxlive 1.6s ease-in-out infinite}}
+@keyframes nxlive{0%,100%{opacity:1}50%{opacity:.3}}
+.rk{display:inline-grid;place-items:center;height:20px;min-width:26px;padding:0 5px;border-radius:4px;border:1px solid var(--line2);font:500 11px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink2)}
+.rk2{background:var(--sunken)}
+.rk3{background:var(--r3);border-color:var(--r3);color:var(--rfg)}
+.rk4{background:var(--r4);border-color:var(--r4);color:var(--rfg)}
+.tag2{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0;box-shadow:0 1px 2px rgba(15,27,51,.04)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:14px;font-weight:600}
+.pb{padding:16px}
+.tw{overflow-x:auto}
+.tb{width:100%;border-collapse:collapse}
+.tb th{text-align:left;font-size:12px;font-weight:500;color:var(--ink3);padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr{transition:background .15s}
+.tb tbody tr:hover,.tb tbody tr.on{background:var(--sunken)}
+.tb .r{text-align:right}
+.tb .nw{white-space:nowrap}
+.tb .wide{min-width:240px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpis > div{padding:14px 16px;border-right:1px solid var(--line)}
+.kpis > div:last-child{border-right:0}
+.kpis dt{font-size:12px;color:var(--ink3)}
+.kpis dd{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+.kpis dd small{font-size:12px;font-weight:400}
+
+/* the line */
+.legend{display:flex;gap:14px;color:var(--ink3);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink3)}
+.dot.a{background:var(--agent)}.dot.h{background:var(--human-solid);border-radius:1px;transform:rotate(45deg)}.dot.b{background:var(--bad)}.dot.i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink3)}.dot.o{background:var(--ok)}
+.line{display:grid;grid-template-columns:repeat(9,minmax(118px,1fr));overflow-x:auto;padding:18px 6px 16px}
+.stg{position:relative;padding:0 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rail{position:relative;height:12px;margin:0 -8px 8px;display:flex;align-items:center;padding-left:8px}
+.rail::before{content:'';position:absolute;left:0;right:0;top:5px;height:2px;background:var(--line2)}
+.stg:first-child .rail::before{left:8px}
+.stg:last-child .rail::before{right:calc(100% - 20px)}
+.node{position:relative;width:12px;height:12px;border-radius:50%;border:2px solid var(--agent);background:var(--surface);flex:none}
+.node.gate{border-radius:2px;border-color:var(--human-solid);background:var(--human-solid);transform:rotate(45deg);width:10px;height:10px;margin-left:1px}
+.stg-h{display:flex;align-items:baseline;gap:6px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:600}
+.stg-h:hover .stg-name{text-decoration:underline;text-underline-offset:3px}
+.stg-h .num{font-weight:400;color:var(--ink3)}
+.stg-own{font-size:12px;color:var(--ink3);line-height:1.3;min-height:32px}
+.tok{display:flex;align-items:center;gap:7px;width:100%;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:border-color .15s,transform .15s}
+.tok:hover{border-color:var(--ink3)}
+.tok-agent{background:var(--agent-bg);border-color:transparent;color:var(--agent)}
+.tok-human{background:var(--human-bg);border-color:transparent;color:var(--human)}
+.tok-bad{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.tok-idle,.tok-ok{color:var(--ink2)}
+.shipped{font-size:20px;font-weight:600;line-height:1.2}
+.kpis dd,.loop .v,.shipped{font-variant-numeric:normal}
+
+.rows > li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.rows > li:last-child{border-bottom:0}
+.rows .grow{flex:1;min-width:0}
+.rows .t{font-weight:500}
+.rows .m{font-size:12px;color:var(--ink3);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;align-items:end;height:160px;border-bottom:1px solid var(--line2)}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}
+.bar i{display:block;width:100%;max-width:52px}
+.bar .a{background:var(--agent)}.bar .h{background:var(--human-solid)}.bar .c{background:transparent;box-shadow:inset 0 0 0 1.5px var(--agent)}
+.bar i:first-of-type{border-radius:3px 3px 0 0}
+.bar-v{font-size:12px;font-weight:500;color:var(--ink2)}
+.bar-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;text-align:center;font-size:12px;color:var(--ink3);padding-top:6px}
+.hb{display:grid;grid-template-columns:118px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:5px 0}
+.hb .trk{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--sunken)}
+.hb .trk i{display:block;height:100%}
+.hb .a{background:var(--agent)}.hb .h{background:var(--human-solid)}
+.hb .v{text-align:right;font-size:12px;color:var(--ink2)}
+
+.split{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.irow{display:block;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;transition:background .15s}
+.irow:first-child{border-radius:7px 7px 0 0}.irow:last-child{border-bottom:0;border-radius:0 0 7px 7px}
+.irow:hover{background:var(--sunken)}
+.irow.on{background:var(--sunken);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.irow .t{display:block;font-weight:500}
+.irow .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--ink3)}
+.dh{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.dh h2{font-size:17px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.dh .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--ink3);font-size:12px}
+.db{padding:16px 20px;display:grid;gap:18px}
+.db h3{font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px}
+.ask{font-size:14px;line-height:1.55;max-width:70ch;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.facts.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts > div{background:var(--surface);padding:10px 12px;min-width:0}
+.facts dt{font-size:12px;color:var(--ink3)}
+.facts dd{font-weight:500;margin-top:2px;overflow-wrap:anywhere}
+.chk > li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.chk > li:last-child{border-bottom:0}
+.chk .mk{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.chk .mk .ic{width:12px;height:12px;stroke-width:2}
+.mk-ok{background:var(--ok-bg);color:var(--ok)}.mk-bad{background:var(--bad-bg);color:var(--bad)}.mk-open{box-shadow:inset 0 0 0 1.5px var(--line2);color:transparent}
+.chk .who{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
+.dfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--sunken);border-radius:0 0 8px 8px}
+.dfoot .sp{margin-left:auto;color:var(--ink3);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+.run{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.tl > li{position:relative;display:flex;gap:12px;padding:0 16px 16px}
+.tl > li::before{content:'';position:absolute;left:23px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+.tl > li:last-child{padding-bottom:0}.tl > li:last-child::before{display:none}
+.tl .dt{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center;margin-top:1px;position:relative;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.tl .dt .ic{width:10px;height:10px;stroke-width:2.2;display:none}
+.tl .done .dt{background:var(--ok);box-shadow:none;color:var(--surface)}.tl .done .dt .ic{display:block}
+.tl .cur-agent .dt{background:var(--agent);box-shadow:0 0 0 4px var(--agent-bg)}
+.tl .cur-human .dt{background:var(--human-solid);box-shadow:0 0 0 4px var(--human-bg);border-radius:3px;transform:rotate(45deg) scale(.8)}
+.tl .cur-bad .dt{background:var(--bad);box-shadow:0 0 0 4px var(--bad-bg)}
+.tl .cur-ok .dt{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
+.tl .cur-idle .dt{background:var(--ink3);box-shadow:0 0 0 4px var(--sunken)}
+.tl .n{font-weight:500}.tl .todo .n{color:var(--ink3);font-weight:400}
+.tl .d{font-size:12px;color:var(--ink3)}
+.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line)}
+.tab{height:42px;padding:0 10px;border:0;background:none;color:var(--ink3);font-weight:500;cursor:pointer;position:relative}
+.tab:hover,.tab.on{color:var(--ink)}
+.tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink)}
+.log{background:var(--log);color:var(--log-ink);padding:14px 16px;overflow-x:auto;font:400 12px/1.75 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+.log.tall{min-height:380px;border-radius:0 0 7px 7px}
+.log.box{border-radius:6px}
+.note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.note-grow{flex:1;min-width:0}
+.term{height:400px;overflow:auto;border-radius:0;display:flex;flex-direction:column-reverse}
+.term .tl{display:block}
+.term .cmd{color:#fff}
+.tin{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.tin .mono{color:var(--ink3)}
+.tin .inp{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.cmdl{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 16px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:baseline}
+.cmdl:last-child{border-bottom:0}
+.cmdl code{font:500 12px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.cmdl span{color:var(--ink2)}
+.log div{display:flex;gap:14px;white-space:pre}
+.log time,.log .dim{color:var(--log-dim)}.log .ok{color:#6ed39a}.log .ag{color:#8fb5ff}.log .hu{color:#f3a765}.log .rm{color:#f28b81}
+.dl2{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+.dl2 dt{color:var(--ink3)}.dl2 dd{text-align:right;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.meter{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--agent);border-radius:3px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--ink3);cursor:pointer;font-weight:500}
+.back:hover{color:var(--ink)}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+
+/* harness loop */
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.loop > div{position:relative;padding:14px 16px;border-right:1px solid var(--line)}
+.loop > div:last-child{border-right:0}
+.loop .k{font-weight:600;display:flex;align-items:center;gap:8px}
+.loop .k i{width:18px;height:18px;border-radius:50%;background:var(--sunken);color:var(--ink2);font:500 11px 'JetBrains Mono',monospace;font-style:normal;display:grid;place-items:center}
+.loop .v{font-size:20px;font-weight:600;margin-top:6px;line-height:1.2}
+.loop .s{font-size:12px;color:var(--ink3)}
+.loop-back{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+
+/* sheet, toast */
+.scrim{position:fixed;inset:0;border:0;background:rgba(10,12,16,.4);z-index:20;cursor:default}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:21;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:nxin .22s cubic-bezier(.16,1,.3,1)}}
+@keyframes nxin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet .ph h2{font-size:15px}
+.sheet .body{flex:1;overflow:auto;padding:18px 20px;display:grid;gap:16px;align-content:start}
+.fld label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);padding:0 10px}
+textarea.inp{height:auto;min-height:104px;padding:8px 10px;resize:vertical;line-height:1.5}
+.inp.err{border-color:var(--bad)}
+.errt{color:var(--bad);font-size:12px;margin-top:5px}
+.hint{color:var(--ink3);font-size:12px;margin-top:5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--btn);color:var(--btn-fg);padding:9px 14px;border-radius:8px;box-shadow:var(--shadow);font-weight:500;max-width:90vw}
+
+@media (max-width:1180px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2,.run,.cols{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.loop{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis > div,.loop > div{border-bottom:1px solid var(--line)}}
+@media (max-width:860px){
+  html,body{height:auto}
+  .nx{display:block;height:auto;min-height:100vh}
+  .side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .side-foot,.projs,.side .navh,.org-sub{display:none}
+  .org{border-bottom:0;padding-bottom:2px}
+  .side nav{display:flex;gap:4px;overflow-x:auto;width:100%}
+  .nv{width:auto;white-space:nowrap}
+  .scroll{overflow:visible}
+  .top{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 16px}.search{display:none}.crumb{margin-right:auto}
+  .view{padding:16px 16px 32px}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .kpis,.loop{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.staff{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#f3a765;color:#1f1203;font-size:12px;font-weight:600}
+.num-in{height:30px;width:92px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);padding:0 8px;text-align:right}
+.mt{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;min-width:70px}
+.mt i{display:block;height:100%;background:var(--agent);border-radius:3px}.mt i.hot{background:var(--human-solid)}.mt i.full{background:var(--bad)}
+.use{display:grid;grid-template-columns:90px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:5px 0}
+.use .v{text-align:right;font-size:12px;color:var(--ink2)}
+a.nv{text-decoration:none}
+</style>
+</helmet>
+<div class="nx" data-theme="{{ theme }}" data-screen-label="NEXUS Admin">
+  <aside class="side">
+    <div class="org"><span class="brand-mark"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5v-9l10 9v-9"/></svg></span><span><span class="org-name">Nexus</span><br><span class="org-sub">Platform administration</span></span></div>
+    <nav aria-label="Main">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="9">
+        <sc-if value="{{ n.head }}" hint-placeholder-val="{{ false }}"><h2 class="navh">{{ n.head }}</h2></sc-if>
+        <button type="button" class="nv {{ n.cls }}" onClick="{{ n.go }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ n.icon }}"/></svg><span>{{ n.label }}</span><sc-if value="{{ n.count }}" hint-placeholder-val="{{ false }}"><span class="cnt num">{{ n.count }}</span></sc-if></button>
+      </sc-for>
+    </nav>
+    <div class="projs"><h2 class="navh">Session</h2><a class="nv" href="NEXUS Sign-in.dc.html"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3v10h3.5M10 5l3 3-3 3M13 8H6"/></svg><span>Sign out</span></a></div>
+    <div class="side-foot"><span>Session</span><span class="mono">28 min left</span></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="crumb"><span>Platform</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg><b>{{ viewTitle }}</b></div>
+      <span class="staff" style="margin-left:auto">Staff only</span>
+      <span class="muted s12">Alfred Paul, super admin</span>
+      <button type="button" class="btn btn-q btn-i" onClick="{{ toggleTheme }}" aria-label="Switch between light and dark"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ themeIcon }}"/></svg></button>
+      <span class="avatar" role="img" aria-label="Signed in as Alfred Paul">AP</span>
+    </header>
+    <div class="scroll">
+
+    <sc-if value="{{ vOver }}" hint-placeholder-val="{{ true }}">
+    <section class="view" aria-labelledby="h-o">
+      <div class="vh"><h1 id="h-o">Overview</h1></div>
+      <dl class="panel kpis k6"><sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6"><div><dt>{{ k.k }}</dt><dd class="num">{{ k.v }}<small class="{{ k.cls }}">{{ k.d }}</small></dd></div></sc-for></dl>
+      <div class="grid2">
+        <div class="panel"><div class="ph"><h2>Needs attention</h2></div>
+          <ul class="rows"><sc-for list="{{ attention }}" as="a" hint-placeholder-count="5"><li><span class="st {{ a.cls }}">{{ a.tag }}</span><div class="grow"><div class="t">{{ a.t }}</div></div><button type="button" class="btn" onClick="{{ a.go }}">Open</button></li></sc-for></ul></div>
+        <div class="panel"><div class="ph"><h2>Organizations by plan</h2><span class="muted num">42 total</span></div>
+          <div class="pb"><sc-for list="{{ mix }}" as="t" hint-placeholder-count="5"><div class="hb"><span>{{ t.name }}</span><span class="trk"><i class="a" style="width:{{ t.w }}"></i></span><span class="v num">{{ t.v }}</span></div></sc-for></div></div>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vOrgs }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-or">
+      <div class="vh"><h1 id="h-or">Organizations</h1><div class="acts"><label class="search" style="margin:0"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10Zm3.6-1.4 3 3"/></svg><input type="search" placeholder="Search organizations" aria-label="Search organizations" value="{{ q }}" onChange="{{ onSearch }}"></label></div></div>
+      <div class="acts" role="group" aria-label="Filter"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="5"><button type="button" class="chip {{ f.cls }}" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}">{{ f.label }}<span class="num">{{ f.n }}</span></button></sc-for></div>
+      <div class="cols">
+        <div class="panel"><div class="tw"><table class="tb">
+          <thead><tr><th>Organization</th><th>Plan</th><th>Seats</th><th>Runs this month</th><th>Region</th><th>Status</th></tr></thead>
+          <tbody><sc-for list="{{ orgs }}" as="o" hint-placeholder-count="9"><tr class="{{ o.rowCls }}"><td><button type="button" class="lnk" onClick="{{ o.pick }}">{{ o.name }}</button><div class="muted s12">{{ o.projects }} projects</div></td><td><span class="tag2">{{ o.plan }}</span></td><td class="nw"><span class="num">{{ o.seatL }}</span><div class="mt"><i class="{{ o.seatCls }}" style="width:{{ o.seatW }}"></i></div></td><td class="nw"><span class="num">{{ o.runL }}</span><div class="mt"><i class="{{ o.runCls }}" style="width:{{ o.runW }}"></i></div></td><td class="nw">{{ o.region }}</td><td><span class="st {{ o.cls }}">{{ o.st }}</span></td></tr></sc-for></tbody>
+        </table></div>
+        <sc-if value="{{ orgsEmpty }}" hint-placeholder-val="{{ false }}"><p class="pb muted">No organization matches. Clear the search or pick another filter.</p></sc-if>
+        <p class="pb muted s12" style="border-top:1px solid var(--line)">Showing {{ orgsN }} of 42.</p></div>
+        <article class="panel">
+          <div class="dh"><h2>{{ od.name }}</h2><div class="m"><span class="st {{ od.cls }}">{{ od.st }}</span><span class="tag2">{{ od.plan }}</span><span>{{ od.since }}</span></div></div>
+          <div class="db">
+            <dl class="facts f2"><sc-for list="{{ od.facts }}" as="f" hint-placeholder-count="4"><div><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div></sc-for></dl>
+            <div><h3>Usage against limits</h3><sc-for list="{{ od.use }}" as="u" hint-placeholder-count="4"><div class="use"><span>{{ u.k }}</span><span class="mt"><i class="{{ u.cls }}" style="width:{{ u.w }}"></i></span><span class="v num">{{ u.v }}</span></div></sc-for></div>
+            <div><h3>Plan</h3><div class="acts"><select class="sel" aria-label="Plan" value="{{ od.plan }}" onChange="{{ od.setPlan }}"><option>Trial</option><option>Team</option><option>Business</option><option>Enterprise</option></select>
+              <sc-if value="{{ od.isTrial }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ od.extend }}">Extend trial 14 days</button></sc-if></div></div>
+            <div><h3>Seat limit</h3><div class="acts"><span class="num b5">{{ od.seatLimit }} seats</span><button type="button" class="btn" onClick="{{ od.moreSeats }}">Add 5</button><sc-if value="{{ od.overridden }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-q" onClick="{{ od.resetSeats }}">Reset to plan</button></sc-if></div></div>
+          </div>
+          <div class="dfoot">
+            <sc-if value="{{ od.idle }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ od.askAccess }}">Request support access</button><button type="button" class="btn btn-d" onClick="{{ od.ask }}">{{ od.suspendL }}</button></sc-if>
+            <sc-if value="{{ od.asking }}" hint-placeholder-val="{{ false }}"><span class="b5">{{ od.confirmT }}</span><button type="button" class="btn btn-d" onClick="{{ od.confirm }}">{{ od.suspendL }}</button><button type="button" class="btn" onClick="{{ od.cancel }}">Cancel</button></sc-if>
+          </div>
+        </article>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vPlans }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-p">
+      <div class="vh"><h1 id="h-p">Plans</h1><div class="acts"><span class="tag2">Changes apply at each organization's next billing period</span></div></div>
+      <div class="panel"><div class="tw"><table class="tb">
+        <thead><tr><th>Limit</th><th class="r">Trial</th><th class="r">Team</th><th class="r">Business</th><th class="r">Enterprise</th></tr></thead>
+        <tbody><sc-for list="{{ planRows }}" as="r" hint-placeholder-count="7"><tr><td><span class="b5">{{ r.k }}</span><div class="muted s12">{{ r.m }}</div></td><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><td class="r"><sc-if value="{{ c.edit }}" hint-placeholder-val="{{ true }}"><input class="num-in num" inputmode="numeric" aria-label="{{ c.label }}" value="{{ c.v }}" placeholder="{{ c.ph }}" onChange="{{ c.set }}"></sc-if><sc-if value="{{ c.text }}" hint-placeholder-val="{{ false }}"><span class="num muted">{{ c.v }}</span></sc-if></td></sc-for></tr></sc-for></tbody>
+      </table></div></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vFeat }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-f">
+      <div class="vh"><h1 id="h-f">Features</h1></div>
+      <div class="panel"><div class="tw"><table class="tb">
+        <thead><tr><th>Feature</th><th>Trial</th><th>Team</th><th>Business</th><th>Enterprise</th><th>Release</th></tr></thead>
+        <tbody><sc-for list="{{ feats }}" as="f" hint-placeholder-count="10"><tr><td><span class="b5">{{ f.name }}</span><div class="muted s12">{{ f.m }}</div></td><sc-for list="{{ f.cells }}" as="c" hint-placeholder-count="4"><td><button type="button" role="switch" aria-checked="{{ c.on }}" aria-label="{{ c.label }}" class="tog {{ c.cls }}" onClick="{{ c.flip }}"></button></td></sc-for><td><select class="sel" aria-label="{{ f.relLabel }}" value="{{ f.rel }}" onChange="{{ f.setRel }}"><option>Released</option><option>Beta</option><option>Off for everyone</option></select></td></tr></sc-for></tbody>
+      </table></div></div>
+      <div class="panel">
+        <div class="ph"><h2>Overrides for one organization</h2><button type="button" class="btn" onClick="{{ openOv }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add override</button></div>
+        <ul class="rows"><sc-for list="{{ ovs }}" as="o" hint-placeholder-count="2"><li><div class="grow"><div class="t">{{ o.org }}: {{ o.feat }}</div><div class="m">{{ o.until }}</div></div><button type="button" class="btn btn-q" onClick="{{ o.remove }}">Remove</button></li></sc-for></ul>
+        <sc-if value="{{ ovsEmpty }}" hint-placeholder-val="{{ false }}"><p class="pb muted">No overrides. Every organization gets exactly what its plan includes.</p></sc-if>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vBill }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-b">
+      <div class="vh"><h1 id="h-b">Usage and billing</h1><div class="acts"><button type="button" class="btn" onClick="{{ openCredit }}">Grant credit</button><button type="button" class="btn" onClick="{{ exportBill }}">Export</button></div></div>
+      <div class="panel"><div class="ph"><h2>What is metered</h2></div><div class="tw"><table class="tb"><thead><tr><th>Meter</th><th>Included</th><th>Above the limit</th><th class="r">This month</th></tr></thead><tbody><sc-for list="{{ meters }}" as="m" hint-placeholder-count="4"><tr><td class="b5">{{ m.k }}</td><td>{{ m.inc }}</td><td>{{ m.over }}</td><td class="r num">{{ m.v }}</td></tr></sc-for></tbody></table></div></div>
+      <div class="panel"><div class="ph"><h2>Invoices, November</h2></div><div class="tw"><table class="tb">
+        <thead><tr><th>Organization</th><th>Plan</th><th class="r">Seats</th><th class="r">Runs over limit</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody><sc-for list="{{ invoices }}" as="v" hint-placeholder-count="7"><tr><td class="b5">{{ v.org }}</td><td><span class="tag2">{{ v.plan }}</span></td><td class="r num">{{ v.seats }}</td><td class="r num">{{ v.over }}</td><td class="r num">{{ v.amt }}</td><td><span class="st {{ v.cls }}">{{ v.st }}</span></td><td class="r"><button type="button" class="btn" onClick="{{ v.act }}">{{ v.actL }}</button></td></tr></sc-for></tbody>
+      </table></div></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vOps }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-op">
+      <div class="vh"><h1 id="h-op">Operations</h1><div class="acts"><button type="button" class="btn btn-p" onClick="{{ openAnn }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New announcement</button></div></div>
+      <div class="grid2">
+        <div class="panel"><div class="ph"><h2>Hosted runners</h2></div><div class="tw"><table class="tb"><thead><tr><th>Region</th><th>Slots in use</th><th class="r">Queue wait</th></tr></thead><tbody><sc-for list="{{ fleet }}" as="r" hint-placeholder-count="3"><tr><td class="b5">{{ r.region }}</td><td><span class="num">{{ r.l }}</span><div class="mt"><i class="{{ r.cls }}" style="width:{{ r.w }}"></i></div></td><td class="r num">{{ r.wait }}</td></tr></sc-for></tbody></table></div></div>
+        <div class="panel"><div class="ph"><h2>Model providers</h2></div><ul class="rows"><sc-for list="{{ health }}" as="h" hint-placeholder-count="3"><li><div class="grow"><div class="t">{{ h.name }}</div><div class="m">{{ h.m }}</div></div><span class="st {{ h.cls }}">{{ h.st }}</span></li></sc-for></ul></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><div class="ph"><h2>Harness versions</h2></div>
+          <div class="tw"><table class="tb"><thead><tr><th>Channel</th><th>Version</th><th class="r">Organizations</th></tr></thead><tbody><sc-for list="{{ chans }}" as="c" hint-placeholder-count="2"><tr><td class="b5">{{ c.name }}</td><td class="mono">{{ c.ver }}</td><td class="r num">{{ c.n }}</td></tr></sc-for></tbody></table></div>
+          <sc-if value="{{ canPromote }}" hint-placeholder-val="{{ true }}"><div class="dfoot"><button type="button" class="btn btn-p" onClick="{{ promote }}">Promote 3.4.3 to stable</button><span class="sp">Passed on 4 early organizations for 7 days</span></div></sc-if>
+        </div>
+        <div class="panel"><div class="ph"><h2>Announcements</h2></div>
+          <ul class="rows"><sc-for list="{{ anns }}" as="a" hint-placeholder-count="2"><li><span class="st {{ a.cls }}">{{ a.kind }}</span><div class="grow"><div class="t">{{ a.t }}</div><div class="m">{{ a.m }}</div></div><button type="button" class="btn btn-q" onClick="{{ a.remove }}">Withdraw</button></li></sc-for></ul>
+          <sc-if value="{{ annsEmpty }}" hint-placeholder-val="{{ false }}"><p class="pb muted">Nothing is announced. Customers see announcements in the top bar.</p></sc-if>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vSup }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-s">
+      <div class="vh"><h1 id="h-s">Support access</h1><div class="acts"><span class="tag2">Code, logs and requirements stay closed without consent</span><button type="button" class="btn btn-p" onClick="{{ openAccess }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Request access</button></div></div>
+      <div class="panel"><div class="tw"><table class="tb">
+        <thead><tr><th>Organization</th><th>Reason</th><th>Requested by</th><th>Scope</th><th>Status</th><th></th></tr></thead>
+        <tbody><sc-for list="{{ access }}" as="a" hint-placeholder-count="3"><tr><td class="b5 nw">{{ a.org }}</td><td>{{ a.reason }}</td><td class="nw">{{ a.by }}</td><td class="nw">{{ a.scope }}</td><td><span class="st {{ a.cls }}">{{ a.st }}</span></td><td class="r"><sc-if value="{{ a.actL }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ a.act }}">{{ a.actL }}</button></sc-if></td></tr></sc-for></tbody>
+      </table></div></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vAdopt }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-ap">
+      <div class="vh"><h1 id="h-ap">Adoption</h1><div class="acts"><button type="button" class="btn" onClick="{{ exportAdopt }}">Export CSV</button></div></div>
+      <dl class="panel kpis"><sc-for list="{{ adoptKpis }}" as="k" hint-placeholder-count="4"><div><dt>{{ k.k }}</dt><dd class="num">{{ k.v }}<small class="muted">{{ k.d }}</small></dd></div></sc-for></dl>
+      <div class="grid2">
+        <div class="panel"><div class="ph"><h2>Activation, last 90 days</h2><span class="muted s12">18 new organizations</span></div>
+          <div class="pb"><sc-for list="{{ funnel }}" as="t" hint-placeholder-count="5"><div class="hb" style="grid-template-columns:190px minmax(0,1fr) 70px"><span>{{ t.name }}</span><span class="trk"><i class="a" style="width:{{ t.w }}"></i></span><span class="v num">{{ t.v }}</span></div></sc-for></div></div>
+        <div class="panel"><div class="ph"><h2>Feature use, paying organizations</h2></div>
+          <div class="pb"><sc-for list="{{ featUse }}" as="t" hint-placeholder-count="5"><div class="hb" style="grid-template-columns:190px minmax(0,1fr) 70px"><span>{{ t.name }}</span><span class="trk"><i class="a" style="width:{{ t.w }}"></i></span><span class="v num">{{ t.v }}</span></div></sc-for></div></div>
+      </div>
+      <div class="panel"><div class="ph"><h2>At risk</h2><span class="st st-human">{{ riskN }}</span></div><div class="tw"><table class="tb">
+        <thead><tr><th>Organization</th><th>Plan</th><th>Signal</th><th>Runs, 30 days</th><th>Renews</th><th>Owner</th><th></th></tr></thead>
+        <tbody><sc-for list="{{ risks }}" as="r" hint-placeholder-count="4"><tr><td class="b5 nw">{{ r.org }}</td><td><span class="tag2">{{ r.plan }}</span></td><td>{{ r.why }}</td><td class="num nw {{ r.c }}">{{ r.runs }}</td><td class="nw">{{ r.renew }}</td><td class="nw"><span class="st {{ r.cls }}">{{ r.owner }}</span></td><td class="r"><button type="button" class="btn" disabled="{{ r.taken }}" onClick="{{ r.take }}">{{ r.btn }}</button></td></tr></sc-for></tbody></table></div></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vLic }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-li">
+      <div class="vh"><h1 id="h-li">Self-managed licences</h1><div class="acts"><button type="button" class="btn btn-p" onClick="{{ openLic }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Issue licence</button></div></div>
+      <sc-if value="{{ newLic }}" hint-placeholder-val="{{ false }}"><div class="panel pb" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span><b class="b5">Licence file ready.</b> Send it to the customer admin. Key: <span class="mono">{{ newLic }}</span></span><button type="button" class="btn" onClick="{{ hideLic }}">Done</button></div></sc-if>
+      <div class="panel"><div class="tw"><table class="tb">
+        <thead><tr><th>Organization</th><th>Edition</th><th>Seats</th><th>Installed version</th><th>Last check-in</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+        <tbody><sc-for list="{{ lics }}" as="l" hint-placeholder-count="4"><tr><td class="b5 nw">{{ l.org }}</td><td class="nw">{{ l.ed }}</td><td class="num">{{ l.seats }}</td><td class="mono nw">{{ l.ver }}</td><td class="nw">{{ l.seen }}</td><td class="nw">{{ l.exp }}</td><td><span class="st {{ l.cls }}">{{ l.st }}</span></td><td class="r nw"><button type="button" class="btn btn-q" disabled="{{ l.gone }}" onClick="{{ l.renew }}">Renew 1 year</button><button type="button" class="btn btn-q" disabled="{{ l.gone }}" onClick="{{ l.revoke }}">Revoke</button></td></tr></sc-for></tbody></table></div>
+        <p class="pb muted s12" style="border-top:1px solid var(--line)">Self-managed installations run in the customer's own network. Air-gapped ones never check in and are valid until the licence expires.</p></div>
+      <div class="panel"><div class="ph"><h2>Releases for self-managed</h2></div><ul class="rows"><sc-for list="{{ smRel }}" as="x" hint-placeholder-count="3"><li><span class="mono" style="width:70px;flex:none">{{ x.v }}</span><div class="grow"><div class="t" style="font-weight:400">{{ x.t }}</div><div class="m">{{ x.m }}</div></div><span class="st {{ x.cls }}">{{ x.st }}</span></li></sc-for></ul></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vAudit }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-a">
+      <div class="vh"><h1 id="h-a">Audit log</h1><div class="acts"><button type="button" class="btn" onClick="{{ exportAudit }}">Export CSV</button></div></div>
+      <div class="panel"><div class="tw"><table class="tb"><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+        <tbody><sc-for list="{{ audit }}" as="e" hint-placeholder-count="10"><tr><td class="mono muted nw">{{ e.t }}</td><td class="nw">{{ e.who }}</td><td class="nw b5">{{ e.action }}</td><td class="nw">{{ e.target }}</td><td class="muted">{{ e.detail }}</td></tr></sc-for></tbody></table></div></div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ vAdmins }}" hint-placeholder-val="{{ false }}">
+    <section class="view" aria-labelledby="h-ad">
+      <div class="vh"><h1 id="h-ad">Admins</h1><div class="acts"><button type="button" class="btn btn-p" onClick="{{ openAdmin }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Invite admin</button></div></div>
+      <div class="grid2">
+        <div class="panel"><div class="tw"><table class="tb"><thead><tr><th>Name</th><th>Role</th><th>Security key</th><th>Last active</th></tr></thead>
+          <tbody><sc-for list="{{ admins }}" as="u" hint-placeholder-count="5"><tr><td class="b5 nw">{{ u.name }}</td><td><select class="sel" aria-label="{{ u.label }}" value="{{ u.role }}" onChange="{{ u.setRole }}"><option>Super admin</option><option>Support</option><option>Billing</option><option>Security</option></select></td><td><span class="st {{ u.kCls }}">{{ u.key }}</span></td><td class="muted nw">{{ u.last }}</td></tr></sc-for></tbody></table></div></div>
+        <div class="panel"><div class="ph"><h2>What each role may do</h2></div><div class="tw"><table class="tb"><thead><tr><th>Role</th><th>May</th><th>May not</th></tr></thead><tbody><sc-for list="{{ roleRules }}" as="r" hint-placeholder-count="4"><tr><td class="b5 nw">{{ r.r }}</td><td>{{ r.may }}</td><td class="muted">{{ r.not }}</td></tr></sc-for></tbody></table></div></div>
+      </div>
+    </section>
+    </sc-if>
+
+    </div>
+  </div>
+  <!-- SHEET -->
+  <sc-if value="{{ sheet.open }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="scrim" aria-label="Close" onClick="{{ closeSheet }}"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+      <div class="ph"><h2 id="sh-t">{{ sheet.title }}</h2><button type="button" class="btn btn-q btn-i" aria-label="Close" onClick="{{ closeSheet }}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button></div>
+      <div class="body">
+        <sc-if value="{{ sheet.note }}" hint-placeholder-val="{{ false }}"><p class="ask">{{ sheet.note }}</p></sc-if>
+        <sc-for list="{{ sheet.fields }}" as="f" hint-placeholder-count="4">
+          <div class="fld"><label for="{{ f.id }}">{{ f.label }}</label>
+            <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><input id="{{ f.id }}" class="inp {{ f.cls }}" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}"></sc-if>
+            <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><textarea id="{{ f.id }}" class="inp" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}"></textarea></sc-if>
+            <sc-if value="{{ f.isSel }}" hint-placeholder-val="{{ false }}"><select id="{{ f.id }}" class="inp" value="{{ f.value }}" onChange="{{ f.set }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="2"><option value="{{ o }}" label="{{ o }}"></option></sc-for></select></sc-if>
+            <sc-if value="{{ f.err }}" hint-placeholder-val="{{ false }}"><p class="errt" role="alert">{{ f.errT }}</p></sc-if>
+            <sc-if value="{{ f.hint }}" hint-placeholder-val="{{ false }}"><p class="hint">{{ f.hint }}</p></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div class="dfoot" style="border-radius:0"><button type="button" class="btn btn-p" onClick="{{ sheet.submit }}">{{ sheet.submitL }}</button><button type="button" class="btn" onClick="{{ closeSheet }}">Cancel</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"startView":{"editor":"enum","options":["over","orgs","plans","feat","bill","ops","sup","audit","admins"],"default":"over"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { view: null, theme: null, orgSel: 'acme', orgF: 'all', q: '', planOf: {}, statusOf: {}, trialExt: {}, seatOv: { acme: 10 }, askOrg: null,
+    lim: {}, feat: {}, rel: {}, ovs: [{ org: 'Kestrel Robotics', feat: 'Self-hosted runners', until: 'Pilot until 31 Jan' }], inv: {}, promoted: false,
+    anns: [{ kind: 'Maintenance', t: 'EU runners restart on Sunday, 02:00 to 02:20 UTC', m: 'All organizations in the EU region' }], access: [], accessSt: {}, roles: {}, invited: [], riskOwner: {}, licAdded: [], licGone: {}, licRenew: {}, newLic: '',
+    sheet: null, fv: {}, fvErr: '', fvMsg: '', events: [], toast: '' };
+
+  say(msg, ev) {
+    clearTimeout(this._t);
+    this.setState((s) => ({ toast: msg, events: ev ? [ev].concat(s.events) : s.events }));
+    this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    const s = this.state, p = this.props;
+    const view = s.view || p.startView || 'over';
+    const theme = s.theme || p.theme || 'light';
+    const set = (o) => this.setState(o);
+    const go = (v, extra) => () => set(Object.assign({ view: v }, extra || {}));
+    const me = (action, target, detail) => ({ t: 'now', who: 'Alfred Paul', action, target, detail: detail || '' });
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const PL = ['Trial', 'Team', 'Business', 'Enterprise'];
+
+    /* ---- plans ---- */
+    const LIM = { seats: [5, 10, 50, 150], projects: [1, 3, 15, 50], runs: [100, 1000, 10000, 50000], runners: [1, 3, 10, 25], model: [50, 500, 2000, 10000] };
+    const lim = (k, plan) => { const v = s.lim[k + '|' + plan]; return v != null && v !== '' && !isNaN(parseInt(v, 10)) ? parseInt(v, 10) : LIM[k][PL.indexOf(plan)]; };
+
+    /* ---- organizations ---- */
+    const ORGS = [
+      ['acme', 'Acme Corporation', 'Enterprise', 9, 2, 8240, 'EU', 'Active', 'Since March', 508],
+      ['tessera', 'Tessera Health', 'Enterprise', 120, 22, 31400, 'US', 'Active', 'Since January', 7120],
+      ['helios', 'Helios Energy', 'Business', 31, 6, 4120, 'EU', 'Active', 'Since June', 910],
+      ['bright', 'Brightline Logistics', 'Business', 44, 9, 7730, 'US', 'Past due', 'Since April', 1630],
+      ['kestrel', 'Kestrel Robotics', 'Team', 10, 3, 960, 'EU', 'Active', 'Since September', 240],
+      ['marlow', 'Marlow Insurance', 'Team', 6, 2, 310, 'EU', 'Active', 'Since October', 88],
+      ['north', 'Northwind Labs', 'Trial', 3, 1, 41, 'EU', 'Trial', '9 days left', 12],
+      ['orbit', 'Orbit Retail', 'Trial', 5, 1, 97, 'APAC', 'Trial', '2 days left', 31],
+      ['dunmore', 'Dunmore Freight', 'Team', 8, 2, 0, 'US', 'Suspended', 'Suspended 12 Nov', 0]
+    ];
+    const SC = { Active: 'st-ok', Trial: 'st-agent', 'Past due': 'st-human', Suspended: 'st-idle' };
+    const bar = (used, max) => { const r = max ? used / max : 0; return { w: Math.min(100, Math.round(r * 100)) + '%', cls: r >= 1 ? 'full' : r >= 0.8 ? 'hot' : '' }; };
+    const orgsAll = ORGS.map((o) => {
+      const plan = s.planOf[o[0]] || o[2], st = s.statusOf[o[0]] || o[7];
+      const seatMax = s.seatOv[o[0]] || lim('seats', plan), runMax = lim('runs', plan), sb = bar(o[3], seatMax), rb = bar(o[5], runMax);
+      const since = o[2] === 'Trial' && plan === 'Trial' && s.trialExt[o[0]] ? (parseInt(o[8], 10) + s.trialExt[o[0]]) + ' days left' : o[8];
+      return { id: o[0], name: o[1], plan, seats: o[3], projects: o[4], runs: o[5], region: o[6], st, cls: SC[st], since, spend: o[9], seatMax, runMax,
+        seatL: o[3] + ' of ' + seatMax, seatW: sb.w, seatCls: sb.cls, runL: fmt(o[5]) + ' of ' + fmt(runMax), runW: rb.w, runCls: rb.cls,
+        rowCls: s.orgSel === o[0] ? 'on' : '', pick: () => set({ orgSel: o[0], askOrg: null }) };
+    });
+    const ql = s.q.trim().toLowerCase();
+    const orgs = orgsAll.filter((o) => (s.orgF === 'all' || o.st === s.orgF) && (!ql || o.name.toLowerCase().indexOf(ql) >= 0));
+    const o = orgsAll.find((x) => x.id === s.orgSel) || orgsAll[0];
+    const susp = o.st === 'Suspended', asking = s.askOrg === o.id;
+    const u = (k, used, max, unit) => { const b = bar(used, max); return { k, w: b.w, cls: b.cls, v: (unit || '') + fmt(used) + ' of ' + (unit || '') + fmt(max) }; };
+    const od = Object.assign({}, o, {
+      facts: [{ k: 'Region', v: o.region }, { k: 'Projects', v: o.projects + ' of ' + lim('projects', o.plan) }, { k: 'Admin contact', v: 'Organization admin' }, { k: 'Customer data', v: 'Closed to staff' }],
+      use: [u('Seats', o.seats, o.seatMax), u('Projects', o.projects, lim('projects', o.plan)), u('Runs', o.runs, o.runMax), u('Model use', o.spend, lim('model', o.plan), '€')],
+      isTrial: o.plan === 'Trial', seatLimit: o.seatMax, overridden: !!s.seatOv[o.id],
+      setPlan: (e) => { set({ planOf: Object.assign({}, s.planOf, { [o.id]: e.target.value }) }); this.say(o.name + ' moves to ' + e.target.value + ' at the next billing period', me('Plan changed', o.name, e.target.value)); },
+      extend: () => { set({ trialExt: Object.assign({}, s.trialExt, { [o.id]: (s.trialExt[o.id] || 0) + 14 }) }); this.say('Trial extended by 14 days for ' + o.name, me('Trial extended', o.name, '14 days')); },
+      moreSeats: () => { set({ seatOv: Object.assign({}, s.seatOv, { [o.id]: o.seatMax + 5 }) }); this.say(o.name + ' now has ' + (o.seatMax + 5) + ' seats', me('Seat limit changed', o.name, o.seatMax + 5 + ' seats')); },
+      resetSeats: () => { const n = Object.assign({}, s.seatOv); delete n[o.id]; set({ seatOv: n }); this.say('Seat limit reset to the plan for ' + o.name, me('Seat limit reset', o.name)); },
+      idle: !asking, asking, suspendL: susp ? 'Reactivate' : 'Suspend', confirmT: susp ? 'Reactivate this organization?' : 'Suspend? Running jobs finish, nothing new starts.',
+      ask: () => set({ askOrg: o.id }), cancel: () => set({ askOrg: null }),
+      confirm: () => { set({ statusOf: Object.assign({}, s.statusOf, { [o.id]: susp ? 'Active' : 'Suspended' }), askOrg: null }); this.say(o.name + (susp ? ' reactivated' : ' suspended'), me(susp ? 'Organization reactivated' : 'Organization suspended', o.name)); },
+      askAccess: () => set({ sheet: 'access', fv: { org: o.name, reason: '', dur: '60 minutes', scope: 'Settings and usage' }, fvErr: '' })
+    });
+    const cnt = (st) => orgsAll.filter((x) => x.st === st).length;
+    const filters = [['all', 'All', orgsAll.length], ['Trial', 'Trial', cnt('Trial')], ['Active', 'Active', cnt('Active')], ['Past due', 'Past due', cnt('Past due')], ['Suspended', 'Suspended', cnt('Suspended')]].map((f) => ({ label: f[1], n: f[2], on: s.orgF === f[0], cls: s.orgF === f[0] ? 'on' : '', pick: () => set({ orgF: f[0] }) }));
+
+    /* ---- plan table ---- */
+    const onPlan = (plan) => ({ Trial: 8, Team: 14, Business: 11, Enterprise: 6 })[plan];
+    const numRow = (k, label, m) => ({ k: label, m, cells: PL.map((plan) => ({ edit: true, text: false, ph: '', label: label + ' for ' + plan, v: s.lim[k + '|' + plan] != null ? s.lim[k + '|' + plan] : LIM[k][PL.indexOf(plan)], set: (e) => set({ lim: Object.assign({}, s.lim, { [k + '|' + plan]: e.target.value }) }) })) });
+    const textRow = (label, m, vals) => ({ k: label, m, cells: vals.map((v) => ({ edit: false, text: true, v })) });
+    const planRows = [
+      numRow('seats', 'Full seats', 'People who can approve and decide. Viewers are free.'),
+      numRow('projects', 'Projects', 'Each with its own repositories and tickets.'),
+      numRow('runs', 'Runs per month', 'New runs wait at the limit. A running job is never stopped.'),
+      numRow('runners', 'Hosted runners in parallel', 'Self-hosted runners do not count.'),
+      numRow('model', 'Model allowance, € per month', 'Above it, use is billed at cost or the customer brings its own keys.'),
+      textRow('Audit log retention', 'Entries cannot be deleted earlier.', ['30 days', '1 year', '3 years', '7 years']),
+      textRow('Term', '', ['14 days', 'Month or year', 'Month or year', 'Contract']),
+      { k: 'Price per seat, € per month', m: 'Not set yet.', cells: PL.map((plan) => ({ edit: plan !== 'Trial', text: plan === 'Trial', ph: 'Set price', label: 'Price for ' + plan, v: plan === 'Trial' ? 'Free' : (s.lim['price|' + plan] || ''), set: (e) => set({ lim: Object.assign({}, s.lim, { ['price|' + plan]: e.target.value }) }) })) },
+      textRow('Organizations on this plan', 'Three more are suspended.', PL.map(onPlan))
+    ];
+
+    /* ---- features ---- */
+    const FEAT = [
+      ['cli', 'Command line', 'Start and follow work from a terminal or a coding agent', [1, 1, 1, 1]], ['mobile', 'Mobile app', 'Start requests, answer questions, follow runs', [1, 1, 1, 1]], ['mobappr', 'Approvals on mobile', 'Accept and approve with biometric confirmation', [0, 1, 1, 1]],
+      ['gates', 'Custom gates and standards', 'Add, remove and tune gates', [0, 1, 1, 1]], ['api', 'API and webhooks', 'Submit work and receive events', [0, 1, 1, 1]], ['export', 'Audit export', 'CSV and scheduled export', [0, 1, 1, 1]],
+      ['harness', 'Harness self-improvement', 'Agents refine prompts, skills and memory', [0, 0, 1, 1]], ['sso', 'Single sign-on and directory sync', 'SAML, OpenID Connect, SCIM', [0, 0, 1, 1]], ['selfrun', 'Self-hosted runners', 'Runs inside the customer network', [0, 0, 1, 1]], ['second', 'Second-vendor review', 'A different model re-reviews R4 changes', [0, 0, 1, 1]],
+      ['local', 'Local models', 'Customer-run model endpoints', [0, 0, 0, 1]], ['region', 'Data region and network restriction', 'Choose region, restrict to IP ranges', [0, 0, 0, 1]], ['support', 'Priority support', 'Named contact, 4-hour response', [0, 0, 0, 1]]
+    ];
+    const feats = FEAT.map((f) => ({ name: f[1], m: f[2], rel: s.rel[f[0]] || (f[0] === 'local' ? 'Beta' : 'Released'), relLabel: 'Release state for ' + f[1],
+      setRel: (e) => { set({ rel: Object.assign({}, s.rel, { [f[0]]: e.target.value }) }); this.say(f[1] + ': ' + e.target.value, me('Release state changed', f[1], e.target.value)); },
+      cells: PL.map((plan, i) => { const k = f[0] + '|' + plan, on = s.feat[k] != null ? s.feat[k] : !!f[3][i]; return { on, cls: on ? 'on' : '', label: f[1] + ' on ' + plan, flip: () => { set({ feat: Object.assign({}, s.feat, { [k]: !on }) }); this.say(f[1] + (on ? ' removed from ' : ' added to ') + plan, me(on ? 'Feature removed from plan' : 'Feature added to plan', f[1], plan)); } }; }) }));
+    const ovs = s.ovs.map((x, i) => Object.assign({}, x, { remove: () => { set({ ovs: s.ovs.filter((_, j) => j !== i) }); this.say('Override removed for ' + x.org, me('Override removed', x.org, x.feat)); } }));
+
+    /* ---- billing ---- */
+    const meters = [
+      { k: 'Full seats', inc: 'Plan seat limit', over: 'Invites are blocked. The admin can add seats.', v: '236 seats' },
+      { k: 'Runs', inc: 'Plan run limit per month', over: 'New runs wait, or are billed per run if the customer allows it.', v: '61,280 runs' },
+      { k: 'Model use', inc: 'Plan allowance', over: 'Billed at cost, or the customer brings its own keys.', v: '€19,300' },
+      { k: 'Hosted runner minutes', inc: 'Included with hosted runners', over: 'Not billed today.', v: '412,000 min' }
+    ];
+    const INV = [['Tessera Health', 'Enterprise', 120, 0, '€21,600', 'Paid'], ['Brightline Logistics', 'Business', 44, 0, '€5,280', 'Past due'], ['Helios Energy', 'Business', 31, 0, '€3,720', 'Paid'], ['Acme Corporation', 'Enterprise', 9, 0, '€1,620', 'Due'], ['Kestrel Robotics', 'Team', 10, 0, '€600', 'Payment failed'], ['Marlow Insurance', 'Team', 6, 0, '€360', 'Paid'], ['Dunmore Freight', 'Team', 8, 0, '€480', 'Past due']];
+    const IC = { Paid: 'st-ok', Due: 'st-idle', 'Past due': 'st-human', 'Payment failed': 'st-bad', 'Reminder sent': 'st-agent' };
+    const invoices = INV.map((v, i) => { const st = s.inv[i] || v[5]; const actL = st === 'Paid' ? 'Receipt' : st === 'Payment failed' ? 'Retry payment' : st === 'Reminder sent' ? 'Remind again' : 'Send reminder';
+      return { org: v[0], plan: v[1], seats: v[2], over: v[3], amt: v[4], st, cls: IC[st], actL,
+        act: () => { if (st === 'Paid') { this.say('Receipt for ' + v[0] + ' downloaded'); return; } const n = st === 'Payment failed' ? 'Paid' : 'Reminder sent'; set({ inv: Object.assign({}, s.inv, { [i]: n }) }); this.say(n === 'Paid' ? 'Payment succeeded for ' + v[0] : 'Reminder sent to ' + v[0], me(n === 'Paid' ? 'Payment retried' : 'Reminder sent', v[0], v[4])); } }; });
+
+    /* ---- operations ---- */
+    const fleet = [['European Union', 82, 100, '14 s'], ['United States', 61, 120, '6 s'], ['Asia Pacific', 9, 40, '3 s']].map((r) => { const b = bar(r[1], r[2]); return { region: r[0], l: r[1] + ' of ' + r[2], w: b.w, cls: b.cls, wait: r[3] }; });
+    const health = [{ name: 'Anthropic', m: 'Small, medium and large tiers', st: 'Operational', cls: 'st-ok' }, { name: 'OpenAI', m: 'Verification tier', st: 'Slow responses', cls: 'st-human' }, { name: 'Google', m: 'Fallback', st: 'Operational', cls: 'st-ok' }];
+    const chans = s.promoted ? [{ name: 'Stable', ver: 'core 3.4.3', n: 42 }, { name: 'Early', ver: 'None waiting', n: 0 }] : [{ name: 'Stable', ver: 'core 3.4.2', n: 38 }, { name: 'Early', ver: 'core 3.4.3', n: 4 }];
+    const AC = { Maintenance: 'st-idle', Incident: 'st-bad', News: 'st-agent' };
+    const anns = s.anns.map((a, i) => Object.assign({}, a, { cls: AC[a.kind], remove: () => { set({ anns: s.anns.filter((_, j) => j !== i) }); this.say('Announcement withdrawn', me('Announcement withdrawn', a.kind)); } }));
+
+    /* ---- support access ---- */
+    const ACC = [{ id: 'a1', org: 'Brightline Logistics', reason: 'Invoice dispute, check seat history', by: 'Dana Whitfield', scope: 'Settings and usage', st: 'Active, 42 min left' }, { id: 'a2', org: 'Kestrel Robotics', reason: 'Runner probe keeps failing', by: 'Alfred Paul', scope: 'Full organization', st: 'Waiting for consent' }, { id: 'a3', org: 'Tessera Health', reason: 'Single sign-on setup', by: 'Dana Whitfield', scope: 'Settings and usage', st: 'Ended yesterday' }].concat(s.access);
+    const access = ACC.map((a) => { const st = s.accessSt[a.id] || a.st, live = st.indexOf('Active') === 0, wait = st === 'Waiting for consent';
+      return Object.assign({}, a, { st, cls: live ? 'st-agent live' : wait ? 'st-human' : 'st-idle', actL: live ? 'End session' : wait ? 'Cancel request' : '',
+        act: () => { set({ accessSt: Object.assign({}, s.accessSt, { [a.id]: live ? 'Ended now' : 'Cancelled' }) }); this.say(live ? 'Session ended for ' + a.org : 'Request cancelled for ' + a.org, me(live ? 'Support session ended' : 'Support request cancelled', a.org)); } }); });
+
+    /* ---- admins ---- */
+    const admins = [['Alfred Paul', 'Super admin', 1, 'Now'], ['Dana Whitfield', 'Support', 1, '12 min ago'], ['Luis Ortega', 'Billing', 1, 'Yesterday'], ['Priya Raman', 'Security', 1, '2 days ago']].concat(s.invited.map((x) => [x.name, x.role, 0, 'Invited'])).map((a) => ({ name: a[0], role: s.roles[a[0]] || a[1], key: a[2] ? 'Registered' : 'Not registered', kCls: a[2] ? 'st-ok' : 'st-human', last: a[3], label: 'Role for ' + a[0], setRole: (e) => { set({ roles: Object.assign({}, s.roles, { [a[0]]: e.target.value }) }); this.say(a[0] + ' is now ' + e.target.value, me('Admin role changed', a[0], e.target.value)); } }));
+    const roleRules = [{ r: 'Super admin', may: 'Everything, including plans and admins', not: 'Open customer data without consent' }, { r: 'Support', may: 'See usage and settings, request access', not: 'Change plans, limits or billing' }, { r: 'Billing', may: 'Invoices, credits, plan changes', not: 'Request support access' }, { r: 'Security', may: 'Audit log, suspend, end sessions', not: 'Change plans or billing' }];
+
+    /* ---- sheets ---- */
+    const orgNames = orgsAll.map((x) => x.name);
+    const SH = {
+      access: { title: 'Request support access', submitL: 'Send request', d: { org: orgNames[0], reason: '', dur: '60 minutes', scope: 'Settings and usage' },
+        fields: [['org', 'Organization', 'sel', orgNames], ['reason', 'Reason', 'area', 'What you need to look at, and why', 1, 'Give the reason. The customer sees it.'], ['dur', 'Duration', 'sel', ['30 minutes', '60 minutes', '2 hours']], ['scope', 'Scope', 'sel', ['Settings and usage', 'Full organization'], 0, '', 'The customer admin must approve. Access ends by itself and is logged on both sides.']],
+        done: (v) => { set({ access: s.access.concat([{ id: 'n' + s.access.length, org: v.org, reason: v.reason.trim(), by: 'Alfred Paul', scope: v.scope, st: 'Waiting for consent' }]), view: 'sup' }); this.say('Request sent to the admin of ' + v.org, me('Support access requested', v.org, v.dur)); } },
+      ov: { title: 'Add override', submitL: 'Add override', d: { org: orgNames[0], feat: FEAT[0][1], until: '' },
+        fields: [['org', 'Organization', 'sel', orgNames], ['feat', 'Feature', 'sel', FEAT.map((f) => f[1])], ['until', 'Until', 'text', '31 March', 1, 'Give an end date. Overrides do not run forever.']],
+        done: (v) => { set({ ovs: s.ovs.concat([{ org: v.org, feat: v.feat, until: 'Until ' + v.until.trim() }]) }); this.say('Override added for ' + v.org, me('Override added', v.org, v.feat)); } },
+      credit: { title: 'Grant credit', submitL: 'Grant credit', d: { org: orgNames[0], amt: '', why: '' },
+        fields: [['org', 'Organization', 'sel', orgNames], ['amt', 'Amount, €', 'text', '250', 1, 'Enter an amount.'], ['why', 'Reason', 'text', 'Outage on 12 November', 1, 'Give a reason for the audit log.']],
+        done: (v) => this.say('€' + v.amt.trim() + ' credit granted to ' + v.org, me('Credit granted', v.org, '€' + v.amt.trim() + ', ' + v.why.trim())) },
+      ann: { title: 'New announcement', submitL: 'Publish', d: { kind: 'Maintenance', t: '', aud: 'All organizations' },
+        fields: [['kind', 'Type', 'sel', ['Maintenance', 'Incident', 'News']], ['t', 'Message', 'area', 'What happens, when, and what customers should do', 1, 'Write the message customers will see.'], ['aud', 'Audience', 'sel', ['All organizations', 'All organizations in the EU region', 'All organizations in the US region', 'Enterprise organizations']]],
+        done: (v) => { set({ anns: [{ kind: v.kind, t: v.t.trim(), m: v.aud }].concat(s.anns) }); this.say('Announcement published to ' + v.aud.toLowerCase(), me('Announcement published', v.kind, v.aud)); } },
+      lic: { title: 'Issue licence', submitL: 'Issue licence', d: { org: '', ed: 'Self-managed', seats: '', term: '1 year' },
+        fields: [['org', 'Organization', 'text', 'Legal name', 1, 'Enter the organization.'], ['ed', 'Edition', 'sel', ['Self-managed', 'Self-managed, air-gapped']], ['seats', 'Seats', 'text', '50', 1, 'Enter the number of seats.'], ['term', 'Term', 'sel', ['1 year', '2 years', '3 years'], 0, '', 'The licence is a signed file. It sets seats, edition and expiry. No customer data leaves their network.']],
+        check: (v) => !/^[1-9]\d*$/.test(v.seats.trim()) ? ['seats', 'Seats must be a whole number above zero.'] : null,
+        done: (v) => { set({ licAdded: s.licAdded.concat([[v.org.trim(), v.ed, v.seats.trim(), 'Not installed', 'Never', '3 Dec ' + (2026 + parseInt(v.term, 10)), 'Issued', 'idle']]), newLic: 'NXL-' + (v.org.trim().length * 7919 + 15485863).toString(36).toUpperCase() + '-4F2A' }); this.say('Licence issued for ' + v.org.trim(), me('Licence issued', v.org.trim(), v.seats.trim() + ' seats, ' + v.term)); } },
+      admin: { title: 'Invite admin', submitL: 'Send invite', d: { name: '', role: 'Support' },
+        fields: [['name', 'Name', 'text', 'First and last name', 1, 'Enter a name.'], ['role', 'Role', 'sel', ['Super admin', 'Support', 'Billing', 'Security'], 0, '', 'They must register a security key before the first sign-in.']],
+        done: (v) => { set({ invited: s.invited.concat([{ name: v.name.trim(), role: v.role }]) }); this.say('Invite sent to ' + v.name.trim(), me('Admin invited', v.name.trim(), v.role)); } }
+    };
+    const shd = SH[s.sheet];
+    const sheet = shd ? { open: true, title: shd.title, submitL: shd.submitL, note: shd.note || '',
+      fields: shd.fields.map((f) => ({ id: 'f-' + f[0], label: f[1], isText: f[2] === 'text', isArea: f[2] === 'area', isSel: f[2] === 'sel', ph: f[2] === 'sel' ? '' : f[3], opts: f[2] === 'sel' ? f[3] : [], value: s.fv[f[0]] || '', cls: s.fvErr === f[0] ? 'err' : '', err: s.fvErr === f[0], errT: (s.fvErr === f[0] && s.fvMsg) || f[5] || '', hint: f[6] || '',
+        set: (e) => set({ fv: Object.assign({}, s.fv, { [f[0]]: e.target.value }), fvErr: s.fvErr === f[0] ? '' : s.fvErr, fvMsg: '' }) })),
+      submit: () => { const miss = shd.fields.find((f) => f[4] && !(s.fv[f[0]] || '').trim()); if (miss) { set({ fvErr: miss[0], fvMsg: '' }); return; } const bad = shd.check ? shd.check(s.fv) : null; if (bad) { set({ fvErr: bad[0], fvMsg: bad[1] }); return; } set({ sheet: null }); shd.done(s.fv); } } : { open: false, fields: [], note: '' };
+    const openSheet = (id) => () => set({ sheet: id, fv: Object.assign({}, SH[id].d), fvErr: '', fvMsg: '' });
+
+    /* ---- overview ---- */
+    const kpis = [{ k: 'Organizations', v: '42', d: '+3', cls: 'up' }, { k: 'Paying', v: '31', d: '+2', cls: 'up' }, { k: 'Trials', v: '8', d: '2 end soon', cls: 'muted' }, { k: 'Monthly revenue', v: '€86,400', d: '+6%', cls: 'up' }, { k: 'Runs this month', v: '61,280', d: '+11%', cls: 'up' }, { k: 'Model spend', v: '€19,300', d: '22% of revenue', cls: 'muted' }];
+    const waitN = access.filter((a) => a.st === 'Waiting for consent').length, dueN = invoices.filter((v) => v.st === 'Past due' || v.st === 'Payment failed').length;
+    const attention = [
+      { tag: 'Billing', cls: 'st-human', t: dueN + ' invoices are past due or failed', go: go('bill') },
+      { tag: 'Trials', cls: 'st-agent', t: '1 trial ends within 3 days', go: go('orgs', { orgF: 'Trial' }) },
+      { tag: 'Seats', cls: 'st-human', t: 'Kestrel Robotics is at its seat limit and 96% of its runs', go: go('orgs', { orgSel: 'kestrel', orgF: 'all' }) },
+      { tag: 'Capacity', cls: 'st-human', t: 'EU hosted runners are at 82%', go: go('ops') },
+      { tag: 'Support', cls: 'st-idle', t: waitN + ' support access request waits for customer consent', go: go('sup') }
+    ];
+    const mix = [['Team', 14], ['Business', 11], ['Trial', 8], ['Enterprise', 6], ['Suspended', 3]].map((m) => ({ name: m[0], w: Math.round(m[1] / 14 * 100) + '%', v: m[1] }));
+
+    const audit = s.events.concat([['10:42', 'Dana Whitfield', 'Support session started', 'Brightline Logistics', 'Settings and usage, 60 minutes, approved by customer'], ['09:15', 'Luis Ortega', 'Reminder sent', 'Dunmore Freight', '€480'], ['Yesterday', 'Priya Raman', 'Organization suspended', 'Dunmore Freight', 'Two invoices unpaid'], ['Yesterday', 'Alfred Paul', 'Override added', 'Kestrel Robotics', 'Self-hosted runners'], ['2 days ago', 'Alfred Paul', 'Feature added to plan', 'API and webhooks', 'Team'], ['3 days ago', 'Dana Whitfield', 'Trial extended', 'Orbit Retail', '14 days']].map((e) => ({ t: e[0], who: e[1], action: e[2], target: e[3], detail: e[4] })));
+
+    const hbar = (x, max) => ({ name: x[0], v: x[1] + (x[2] || ''), w: Math.round(x[1] / max * 100) + '%' });
+    const funnel = [['Signed up', 18], ['Connected a repository', 15], ['First run finished', 12], ['First change merged', 9], ['Converted to a paid plan', 6]].map((x) => hbar(x, 18));
+    const featUse = [['Verification by a second model', 31, ' of 34'], ['Mobile approvals', 22, ' of 34'], ['Harness self-improvement', 17, ' of 34'], ['Self-hosted runners', 11, ' of 34'], ['Local models', 6, ' of 34']].map((x) => hbar(x, 34));
+    const risks = [['Halden Freight', 'Business', 'No run in 21 days', '0', '14 Jan', 'dn'], ['Orchard Health', 'Team', 'Seats used fell from 9 to 3', '41', '2 Feb', ''], ['Pallas Mutual', 'Enterprise', 'First-pass acceptance below 40%', '212', '30 Mar', ''], ['Tern Analytics', 'Trial', 'Trial ends in 3 days, no repository connected', '0', '6 Dec', 'dn']].map((r) => { const who = s.riskOwner[r[0]]; return { org: r[0], plan: r[1], why: r[2], runs: r[3], renew: r[4], c: r[5], owner: who || 'Nobody yet', cls: who ? 'st-ok' : 'st-idle', taken: !!who, btn: who ? 'Assigned' : 'Assign to me', take: () => { set({ riskOwner: Object.assign({}, s.riskOwner, { [r[0]]: 'Alfred Paul' }) }); this.say(r[0] + ' assigned to you', me('Account owner set', r[0], 'Alfred Paul')); } }; });
+    const riskOpen = risks.filter((r) => !r.taken).length;
+    const adoptKpis = [{ k: 'Active organizations, weekly', v: '31', d: 'of 42' }, { k: 'Activation rate', v: '50%', d: 'first merge within 14 days' }, { k: 'Trial to paid', v: '33%', d: 'last 90 days' }, { k: 'Net revenue retention', v: '–', d: 'needs prices' }];
+    const lics = [['Meridian Bank', 'Self-managed, air-gapped', '250', '3.4.1', 'Never, air-gapped', '30 Jun 2027', 'Valid', 'ok'], ['Volta Energy', 'Self-managed', '80', '3.4.2', 'Today', '14 Jan 2027', 'Expires in 42 days', 'human'], ['Kestrel Robotics', 'Self-managed', '40', '3.2.0', '9 days ago', '1 Sep 2027', 'Two versions behind', 'human']].concat(s.licAdded).map((l) => { const gone = !!s.licGone[l[0]], ren = !!s.licRenew[l[0]];
+      return { org: l[0], ed: l[1], seats: l[2], ver: l[3], seen: l[4], exp: ren ? l[5].replace(/\d{4}$/, (y) => +y + 1) : l[5], gone, st: gone ? 'Revoked' : ren && /Expires/.test(l[6]) ? 'Valid' : l[6], cls: gone ? 'st-bad' : ren && /Expires/.test(l[6]) ? 'st-ok' : 'st-' + l[7],
+        renew: () => { set({ licRenew: Object.assign({}, s.licRenew, { [l[0]]: true }) }); this.say('Licence renewed for ' + l[0], me('Licence renewed', l[0], '1 year')); }, revoke: () => { set({ licGone: Object.assign({}, s.licGone, { [l[0]]: true }) }); this.say('Licence revoked for ' + l[0] + '. It stops at the next check-in.', me('Licence revoked', l[0])); } }; });
+    const smRel = [['3.4.2', 'Current', 'Released 20 Nov. Supported until 20 Nov 2027.', 'Supported', 'st-ok'], ['3.3.0', 'Previous', 'Security fixes only.', 'Security fixes', 'st-idle'], ['3.2.0', 'End of support on 31 Jan', '1 installation still on it.', 'Ending', 'st-human']].map((x) => ({ v: x[0], t: x[1], m: x[2], st: x[3], cls: x[4] }));
+    const I = { adopt: 'M2.5 13.5h11M4 11V7.5M8 11V3.5M12 11V6', lic: 'M5.5 9.5a3 3 0 1 1 2.8-4H14v2h-1.5v2h-2v-2H8.3a3 3 0 0 1-2.8 2ZM5 6.5h.5', over: 'M2.5 2.5h4.5v6H2.5zM9 2.5h4.5v3.5H9zM9 8h4.5v5.5H9zM2.5 10.5h4.5v3H2.5z', orgs: 'M2.5 13.5v-9h5v9M7.5 13.5v-6h6v6M2 13.5h12M4.5 7h1M4.5 9.5h1M10 10h1', plans: 'M8 2.5l5 2.5-5 2.5L3 5l5-2.5ZM3 8l5 2.5L13 8M3 11l5 2.5 5-2.5', feat: 'M3 5h6M12 5h1M3 11h1M7 11h6M10.5 3.5v3M5.5 9.5v3', bill: 'M2.5 4h11v8.5h-11zM2.5 7h11M5 10h2', ops: 'M2.5 3.5h11v4h-11zM2.5 9h11v4h-11zM5 5.5h.01M5 11h.01', sup: 'M8 2 3 4v4c0 3 2.2 5 5 6 2.8-1 5-3 5-6V4L8 2Zm-2 6 1.5 1.5 3-3', audit: 'M4 2.5h5.5L12 5v8.5H4zM6 7.5h4M6 10h4', admins: 'M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm-4.5 5.5c.5-2.3 2.3-3.5 4.5-3.5s4 1.2 4.5 3.5' };
+    const TITLES = { over: 'Overview', orgs: 'Organizations', plans: 'Plans', feat: 'Features', bill: 'Usage and billing', adopt: 'Adoption', lic: 'Self-managed licences', ops: 'Operations', sup: 'Support access', audit: 'Audit log', admins: 'Admins' };
+    const HEAD = { orgs: 'Customers', plans: 'Product', ops: 'Run', audit: 'Control' };
+    const nav = ['over', 'orgs', 'bill', 'adopt', 'plans', 'feat', 'lic', 'ops', 'sup', 'audit', 'admins'].map((id) => ({ label: TITLES[id], head: HEAD[id] || '', icon: I[id], cls: view === id ? 'on' : '', count: id === 'bill' && dueN ? dueN : id === 'adopt' && riskOpen ? riskOpen : 0, go: go(id) }));
+
+    return { theme, nav, viewTitle: TITLES[view], toast: s.toast, q: s.q, onSearch: (e) => set({ q: e.target.value }),
+      toggleTheme: () => set({ theme: theme === 'dark' ? 'light' : 'dark' }),
+      themeIcon: theme === 'dark' ? 'M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6ZM8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1' : 'M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z',
+      vOver: view === 'over', vOrgs: view === 'orgs', vPlans: view === 'plans', vFeat: view === 'feat', vBill: view === 'bill', vOps: view === 'ops', vSup: view === 'sup', vAudit: view === 'audit', vAdopt: view === 'adopt', vLic: view === 'lic', adoptKpis, funnel, featUse, risks, riskN: riskOpen ? riskOpen + ' without an owner' : 'All have an owner', exportAdopt: () => this.say('Exported adoption for 42 organizations as CSV'), lics, smRel, newLic: s.newLic, hideLic: () => set({ newLic: '' }), openLic: openSheet('lic'), vAdmins: view === 'admins',
+      kpis, attention, mix, orgs, orgsN: orgs.length, orgsEmpty: orgs.length === 0, filters, od, planRows, feats, ovs, ovsEmpty: ovs.length === 0,
+      meters, invoices, fleet, health, chans, canPromote: !s.promoted, promote: () => { set({ promoted: true }); this.say('core 3.4.3 is now stable for all 42 organizations', me('Harness promoted', 'core 3.4.3', 'Stable')); },
+      anns, annsEmpty: anns.length === 0, access, audit, admins, roleRules,
+      openOv: openSheet('ov'), openCredit: openSheet('credit'), openAnn: openSheet('ann'), openAccess: openSheet('access'), openAdmin: openSheet('admin'), closeSheet: () => set({ sheet: null }), sheet,
+      exportBill: () => this.say('Exported ' + invoices.length + ' invoices as CSV'), exportAudit: () => this.say('Exported ' + audit.length + ' entries as CSV') };
+  }
+}
+
+</script>
+</body>
+</html>
