@@ -11,3 +11,11 @@ export type AuditEntry = {
   readonly outcome?: AuditOutcome;
   readonly metadata?: Readonly<Record<string, unknown>>;
 };
+
+export type StoredAuditEntry = Required<AuditEntry> & { readonly id: string; readonly occurredAt: Date };
+
+export type AuditFilter = {
+  readonly actor?: string | undefined;
+  readonly outcome?: AuditOutcome | undefined;
+  readonly correlationId?: string | undefined;
+};

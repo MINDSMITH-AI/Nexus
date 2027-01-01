@@ -3,7 +3,7 @@ import { NAV_ITEMS } from "@/features/shell/model/nav";
 
 export const dynamicParams = false;
 
-const BUILT = new Set(["inbox", "work-items", "settings"]);
+const BUILT = new Set(["audit-log", "inbox", "work-items", "settings"]);
 
 export function generateStaticParams() {
   // Sections with a real screen have their own route folder.

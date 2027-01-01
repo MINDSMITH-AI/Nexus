@@ -3,7 +3,7 @@ import type { Prisma } from "../../../shared/infrastructure/prisma/generated/cli
 import { notFound } from "../../../shared/domain/errors.js";
 import { PrismaService } from "../../../shared/infrastructure/prisma/prisma.service.js";
 import type { Approval, ApprovalStatus, NewApproval, RiskTier } from "../domain/approval.js";
-import type { AuditEntry } from "../domain/audit.js";
+import type { AuditEntry, AuditFilter, AuditOutcome, StoredAuditEntry } from "../domain/audit.js";
 import type { GovernanceControls } from "../domain/controls.js";
 import type { Micros } from "../domain/money.js";
 import type {
@@ -258,6 +258,24 @@ export class PrismaAuditLog implements AuditLog {
         metadata: (e.metadata ?? {}) as Prisma.InputJsonObject,
       },
     });
+  }
+
+  async list(workspaceId: string, f: AuditFilter, limit: number): Promise<StoredAuditEntry[]> {
+    const rows = await this.prisma.client.auditRecord.findMany({
+      where: {
+        workspaceId,
+        ...(f.actor ? { actor: f.actor } : {}),
+        ...(f.outcome ? { outcome: f.outcome } : {}),
+        ...(f.correlationId ? { correlationId: f.correlationId } : {}),
+      },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+      take: limit,
+    });
+    return rows.map((r) => ({
+      ...r,
+      outcome: r.outcome as AuditOutcome,
+      metadata: r.metadata as Record<string, unknown>,
+    }));
   }
 }
 

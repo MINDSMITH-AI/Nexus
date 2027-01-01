@@ -1,5 +1,5 @@
 import type { Approval, ApprovalStatus, NewApproval } from "./approval.js";
-import type { AuditEntry } from "./audit.js";
+import type { AuditEntry, AuditFilter, StoredAuditEntry } from "./audit.js";
 import type { GovernanceControls } from "./controls.js";
 import type { Micros } from "./money.js";
 import type { NewSpendEntry, SpendEntry } from "./spend.js";
@@ -38,6 +38,8 @@ export interface ApprovalRepository {
 
 export interface AuditLog {
   record(entry: AuditEntry): Promise<void>;
+  /** Newest first, one workspace. */
+  list(workspaceId: string, filter: AuditFilter, limit: number): Promise<StoredAuditEntry[]>;
 }
 
 /** A workspace's IANA zone: its budget day starts at local midnight. */

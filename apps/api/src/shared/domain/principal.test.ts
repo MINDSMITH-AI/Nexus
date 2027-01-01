@@ -13,6 +13,7 @@ const MAY: Record<Role, Permission[]> = {
     "project.write",
     "work_item.write",
     "governance.control",
+    "audit.read",
   ],
   tech_lead: [
     "workspace.read",
@@ -20,6 +21,7 @@ const MAY: Record<Role, Permission[]> = {
     "approval.decide",
     "approval.decide.high_risk",
     "work_item.write",
+    "audit.read",
   ],
   product_owner: ["workspace.read", "governance.read", "approval.decide", "work_item.write"],
   developer: ["workspace.read", "governance.read", "approval.decide", "work_item.write"],

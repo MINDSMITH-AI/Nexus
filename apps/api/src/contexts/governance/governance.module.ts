@@ -12,6 +12,7 @@ import {
   SetEmergencyStopUseCase,
 } from "./application/emergency-stop.use-cases.js";
 import { GetGovernanceStatusUseCase } from "./application/governance-status.use-case.js";
+import { ListAuditUseCase } from "./application/list-audit.use-case.js";
 import { RecordAuditUseCase } from "./application/record-audit.use-case.js";
 import { ReserveSpendUseCase, SettleSpendUseCase } from "./application/spend.use-cases.js";
 import {
@@ -39,6 +40,7 @@ import { GovernanceController } from "./presentation/governance.controller.js";
     { provide: AUDIT_LOG, useClass: PrismaAuditLog },
     { provide: WORKSPACE_TIMEZONES, useClass: PrismaWorkspaceTimezones },
     RecordAuditUseCase,
+    ListAuditUseCase,
     GetGovernanceStatusUseCase,
     SetEmergencyStopUseCase,
     SetDailyBudgetUseCase,
