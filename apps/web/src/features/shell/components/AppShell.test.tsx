@@ -7,7 +7,8 @@ import { AppShell } from "./AppShell";
 
 const base: ShellController = {
   title: "Runs",
-  nav: NAV_ITEMS.map((i) => ({ label: i.label, href: navHref(i), active: i.slug === "runs" })),
+  nav: NAV_ITEMS.map((i) => ({ ...i, href: navHref(i), active: i.slug === "runs" })),
+  userName: "Alfred Paul",
   projects: { items: [], isLoading: false, error: null, isStale: false, retry: vi.fn() },
   theme: "light",
   toggleTheme: vi.fn(),
@@ -30,20 +31,27 @@ describe("AppShell", () => {
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual([
-      "Dashboard",
-      "Work items",
       "Inbox",
+      "Dashboard",
+      "Knowledge",
+      "Work items",
       "Runs",
+      "Releases",
       "Gates",
       "Repositories",
       "Runners",
-      "Releases",
-      "Knowledge",
       "Audit log",
       "Settings",
     ]);
+    for (const group of ["Define", "Deliver", "Factory", "Connect", "Admin"])
+      expect(within(nav).getByRole("heading", { name: group })).toBeVisible();
     expect(within(nav).getByRole("link", { name: "Runs" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Inbox" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("shows who is signed in", () => {
+    renderShell();
+    expect(screen.getByRole("img", { name: "Signed in as Alfred Paul" })).toHaveTextContent("AP");
   });
 
   it("makes the skip link the first tab stop and it targets main", async () => {
