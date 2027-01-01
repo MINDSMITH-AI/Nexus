@@ -1,0 +1,46 @@
+.al-view {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1480px;
+}
+.al-view h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.al-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.al-filters label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink3);
+}
+.al-filters input,
+.al-filters select {
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.al-pad {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  margin: 0;
+}
+.al-mono {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+}

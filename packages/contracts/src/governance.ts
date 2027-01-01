@@ -63,3 +63,30 @@ export const DecideApprovalRequest = z.strictObject({
   actionHash: z.string().length(64),
 });
 export type DecideApprovalRequest = z.infer<typeof DecideApprovalRequest>;
+
+export const AuditOutcome = z.enum(["SUCCEEDED", "DENIED", "FAILED"]);
+export type AuditOutcome = z.infer<typeof AuditOutcome>;
+
+export const AuditRecord = z.strictObject({
+  id: z.uuid(),
+  occurredAt: z.iso.datetime(),
+  actor: z.string(),
+  action: z.string(),
+  resourceType: z.string(),
+  resourceId: z.string(),
+  outcome: AuditOutcome,
+  correlationId: z.string(),
+  metadata: z.record(z.string(), z.unknown()),
+});
+export type AuditRecord = z.infer<typeof AuditRecord>;
+
+/** GET /v1/audit: newest first, at most 200. Each filter is an exact match. */
+export const AuditList = z.strictObject({ items: z.array(AuditRecord) });
+export type AuditList = z.infer<typeof AuditList>;
+
+export const ListAuditQuery = z.strictObject({
+  actor: z.string().trim().min(1).max(200).optional(),
+  outcome: AuditOutcome.optional(),
+  correlationId: z.string().trim().min(1).max(200).optional(),
+});
+export type ListAuditQuery = z.infer<typeof ListAuditQuery>;

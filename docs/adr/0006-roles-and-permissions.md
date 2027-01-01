@@ -24,6 +24,10 @@ The Factory design (Settings, People) names seven roles and what each may do. Th
 - **R3 and R4 approvals** are decided only by a tech lead or an admin, approve or deny.
 - **Migration `0005_member_roles`:** existing `approver` memberships become `tech_lead`, the role that keeps what an approver could do.
 
+## Audit log (owner decision, 2027-01-01)
+
+Reading the audit log (`audit.read`, `GET /v1/audit`) is for admins and tech leads only.
+
 ## Consequences
 
 - Approvals do not yet carry a kind (plan, acceptance, release, permission prompt), so the four deciding roles below tech lead can each decide any R1 or R2 approval. When gates arrive with the execution context, each kind gets its own permission and this table narrows; it must not widen without a new ADR.

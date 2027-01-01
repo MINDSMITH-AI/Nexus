@@ -26,6 +26,8 @@ export type Permission =
   | "work_item.write"
   | "governance.read"
   | "governance.control"
+  /** Reading the audit log: admin and tech lead only. */
+  | "audit.read"
   | "approval.decide"
   /** Deciding an R3 or R4 approval: admin and tech lead only. */
   | "approval.decide.high_risk";
@@ -39,8 +41,15 @@ const DECIDE = [...READ, "approval.decide"] as const;
  * Viewer: read only. Which kind of decision each role owns is narrowed further when gates carry a kind.
  */
 const GRANTS: Record<Role, readonly Permission[]> = {
-  admin: [...DECIDE, "approval.decide.high_risk", "project.write", "work_item.write", "governance.control"],
-  tech_lead: [...DECIDE, "approval.decide.high_risk", "work_item.write"],
+  admin: [
+    ...DECIDE,
+    "audit.read",
+    "approval.decide.high_risk",
+    "project.write",
+    "work_item.write",
+    "governance.control",
+  ],
+  tech_lead: [...DECIDE, "audit.read", "approval.decide.high_risk", "work_item.write"],
   product_owner: [...DECIDE, "work_item.write"],
   developer: [...DECIDE, "work_item.write"],
   release_owner: DECIDE,

@@ -14,6 +14,8 @@ import {
 import {
   DecideApprovalRequest,
   ListApprovalsQuery,
+  ListAuditQuery,
+  type AuditList,
   SetDailyBudgetRequest,
   SetEmergencyStopRequest,
   type Approval as ApprovalDto,
@@ -30,6 +32,7 @@ import {
   GetGovernanceStatusUseCase,
   type GovernanceStatusView,
 } from "../application/governance-status.use-case.js";
+import { ListAuditUseCase } from "../application/list-audit.use-case.js";
 import type { Approval } from "../domain/approval.js";
 import { toUsd } from "../domain/money.js";
 
@@ -73,6 +76,7 @@ export class GovernanceController {
     @Inject(SetDailyBudgetUseCase) private readonly budget: SetDailyBudgetUseCase,
     @Inject(ListApprovalsUseCase) private readonly list: ListApprovalsUseCase,
     @Inject(DecideApprovalUseCase) private readonly decide: DecideApprovalUseCase,
+    @Inject(ListAuditUseCase) private readonly auditLog: ListAuditUseCase,
   ) {}
 
   @Get("governance")
@@ -94,6 +98,27 @@ export class GovernanceController {
     @Body(new ZodValidationPipe(SetDailyBudgetRequest)) body: SetDailyBudgetRequest,
   ): Promise<GovernanceStatus> {
     return toStatus(await this.budget.execute(ctx, body.dailyCapUsd));
+  }
+
+  @Get("audit")
+  async audit(
+    @CurrentCall() ctx: CallContext,
+    @Query(new ZodValidationPipe(ListAuditQuery)) query: ListAuditQuery,
+  ): Promise<AuditList> {
+    const records = await this.auditLog.execute(ctx, query);
+    return {
+      items: records.map((r) => ({
+        id: r.id,
+        occurredAt: r.occurredAt.toISOString(),
+        actor: r.actor,
+        action: r.action,
+        resourceType: r.resourceType,
+        resourceId: r.resourceId,
+        outcome: r.outcome,
+        correlationId: r.correlationId,
+        metadata: { ...r.metadata },
+      })),
+    };
   }
 
   @Get("approvals")
