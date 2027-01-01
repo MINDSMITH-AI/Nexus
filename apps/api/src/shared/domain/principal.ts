@@ -26,6 +26,12 @@ export type Permission =
   | "work_item.write"
   | "governance.read"
   | "governance.control"
+  /** Passing an R1 or R2 work item through a gate, one permission per gate's owner in the Factory design. */
+  | "gate.intake"
+  | "gate.plan"
+  | "gate.accept"
+  | "gate.merge"
+  | "gate.release"
   /** Reading the audit log: admin and tech lead only. */
   | "audit.read"
   | "approval.decide"
@@ -40,6 +46,8 @@ const DECIDE = [...READ, "approval.decide"] as const;
  * permission prompts. Release owner: release go or no-go. Platform owner: gate and safety-control changes.
  * Viewer: read only. Which kind of decision each role owns is narrowed further when gates carry a kind.
  */
+const GATES = ["gate.intake", "gate.plan", "gate.accept", "gate.merge", "gate.release"] as const;
+
 const GRANTS: Record<Role, readonly Permission[]> = {
   admin: [
     ...DECIDE,
@@ -48,11 +56,19 @@ const GRANTS: Record<Role, readonly Permission[]> = {
     "project.write",
     "work_item.write",
     "governance.control",
+    ...GATES,
   ],
-  tech_lead: [...DECIDE, "audit.read", "approval.decide.high_risk", "work_item.write"],
-  product_owner: [...DECIDE, "work_item.write"],
+  tech_lead: [
+    ...DECIDE,
+    "audit.read",
+    "approval.decide.high_risk",
+    "work_item.write",
+    "gate.plan",
+    "gate.merge",
+  ],
+  product_owner: [...DECIDE, "work_item.write", "gate.intake", "gate.accept"],
   developer: [...DECIDE, "work_item.write"],
-  release_owner: DECIDE,
+  release_owner: [...DECIDE, "gate.release"],
   platform_owner: [...DECIDE, "governance.control"],
   viewer: READ,
 };

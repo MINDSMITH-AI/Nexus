@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { GovernanceModule } from "../governance/governance.module.js";
 import { WorkspacesModule } from "../workspaces/workspaces.module.js";
+import { DecideGateUseCase } from "./application/decide-gate.use-case.js";
 import {
   CreateWorkItemUseCase,
   GetWorkItemUseCase,
@@ -18,6 +19,7 @@ import { WorkItemsController } from "./presentation/work-items.controller.js";
     CreateWorkItemUseCase,
     ListWorkItemsUseCase,
     GetWorkItemUseCase,
+    DecideGateUseCase,
   ],
 })
 export class ExecutionModule {}

@@ -15,4 +15,6 @@ Risk tiers are R1 to R4 as in the design, the same scale approvals use (`package
 
 HTTP: `POST /v1/work-items`, `GET /v1/work-items?projectId=`, `GET /v1/work-items/:id`. Creating needs `work_item.write` (admin, tech lead, product owner, developer) and is audited; a project of another tenant is a 404.
 
-Not here yet: storing and exposing transitions (comes with the first use case that moves an item), jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.
+A person passes a gate with `POST /v1/work-items/:id/gate` (`application/decide-gate.use-case.ts`): the decision is an approval, which is the recorded source of the move in `work_item_transitions` (append-only). For R1 and R2: intake and accept are the product owner's, plan and merge the tech lead's ("code owner" in the design has no role of its own), release the release owner's; R3 and R4 are the tech lead's at every gate; an admin may do all. An R4 merge is refused until a second approver can be recorded.
+
+Not here yet: moving out of Triage, Build and Verify (comes with the runner), policy passing gates, exposing history, jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.

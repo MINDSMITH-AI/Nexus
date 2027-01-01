@@ -122,7 +122,10 @@ describe("WorkItemsView", () => {
   });
 });
 
+const gate = { label: "Approve Plan", canReject: false, isDeciding: false, error: null, decide: vi.fn() };
+
 const detail: WorkItemController = {
+  gate: null,
   item: row,
   line: stageLine("plan"),
   isLoading: false,
@@ -143,6 +146,20 @@ describe("WorkItemDetail", () => {
     expect(steps.filter((s) => s.getAttribute("aria-current") === "step")).toHaveLength(1);
     expect(steps[2]).toHaveTextContent("Plan (current stage)");
     expect(screen.getByText("A person's decision")).toBeInTheDocument();
+  });
+
+  it("offers the gate decision, and send back only at acceptance", async () => {
+    const decide = vi.fn();
+    const { rerender } = render(<WorkItemDetail {...detail} gate={{ ...gate, decide }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Approve Plan" }));
+    expect(decide).toHaveBeenCalledWith("approve");
+    expect(screen.queryByRole("button", { name: "Send back to Build" })).not.toBeInTheDocument();
+    rerender(<WorkItemDetail {...detail} gate={{ ...gate, canReject: true, error: "Not yours.", decide }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Send back to Build" }));
+    expect(decide).toHaveBeenLastCalledWith("reject");
+    expect(screen.getByRole("alert")).toHaveTextContent("Not yours.");
+    rerender(<WorkItemDetail {...detail} gate={null} />);
+    expect(screen.queryByRole("button", { name: /Approve/ })).not.toBeInTheDocument();
   });
 
   it("explains a work item that is not there", () => {

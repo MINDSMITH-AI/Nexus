@@ -55,6 +55,7 @@ import { GovernanceController } from "./presentation/governance.controller.js";
   ],
   // The public API other contexts may call.
   exports: [
+    DecideApprovalUseCase,
     RecordAuditUseCase,
     AssertNotStoppedUseCase,
     ReserveSpendUseCase,

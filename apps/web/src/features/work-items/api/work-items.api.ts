@@ -1,4 +1,4 @@
-import { WorkItem, WorkItemList, type CreateWorkItemRequest } from "@nexus/contracts";
+import { WorkItem, WorkItemList, type CreateWorkItemRequest, type DecideGateRequest } from "@nexus/contracts";
 import { getJson, postJson } from "@/shared/lib/http";
 
 export const workItemKeys = {
@@ -11,3 +11,5 @@ export const fetchWorkItems = (signal?: AbortSignal) => getJson("/v1/work-items"
 export const fetchWorkItem = (id: string, signal?: AbortSignal) =>
   getJson(`/v1/work-items/${encodeURIComponent(id)}`, WorkItem, signal);
 export const createWorkItem = (body: CreateWorkItemRequest) => postJson("/v1/work-items", body, WorkItem);
+export const decideGate = ({ id, ...body }: DecideGateRequest & { id: string }) =>
+  postJson(`/v1/work-items/${encodeURIComponent(id)}/gate`, body, WorkItem);
