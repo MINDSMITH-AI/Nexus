@@ -13,6 +13,15 @@ const base: ShellController = {
   theme: "light",
   toggleTheme: vi.fn(),
   signOut: { run: vi.fn(), isPending: false, error: null },
+  newProject: {
+    open: false,
+    name: "",
+    error: null,
+    isSubmitting: false,
+    toggle: vi.fn(),
+    setName: vi.fn(),
+    submit: vi.fn(),
+  },
 };
 
 const renderShell = (over: Partial<ShellController> = {}) =>
@@ -119,6 +128,25 @@ describe("AppShell", () => {
       expect(within(section()).getByText("Billing")).toBeVisible();
       expect(within(section()).getByRole("status")).toHaveTextContent("refresh failed");
     });
+  });
+
+  it("opens the new-project form from the sidebar", async () => {
+    const toggle = vi.fn();
+    renderShell({ newProject: { ...base.newProject, toggle } });
+    await userEvent.click(screen.getByRole("button", { name: "New project" }));
+    expect(toggle).toHaveBeenCalledOnce();
+  });
+
+  it("submits the new project with Enter and says why it was refused", async () => {
+    const submit = vi.fn();
+    renderShell({
+      newProject: { ...base.newProject, open: true, name: "Billing", error: "Already exists.", submit },
+    });
+    expect(screen.getByRole("textbox", { name: "Project name" })).toHaveAccessibleDescription(
+      "Already exists.",
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: "Project name" }), "{Enter}");
+    expect(submit).toHaveBeenCalledOnce();
   });
 
   it("signs out from the sidebar, and says why when it fails", async () => {

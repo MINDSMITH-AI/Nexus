@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchMe, fetchProjects, shellKeys, signOut } from "../api/projects.api";
-import { isActive, NAV_ITEMS, navHref, titleFor } from "../model/nav";
+import { createProject, fetchMe, fetchProjects, shellKeys, signOut } from "../api/projects.api";
+import { isActive, NAV_ITEMS, navHref, slugFor, titleFor } from "../model/nav";
 import { otherTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "../model/theme";
 
 /** Controller hook: navigation, project list and persisted theme for the app shell. */
@@ -33,6 +33,18 @@ export function useShellController() {
     onSuccess: () => {
       queryClient.clear(); // the next person at this browser must not see this session's data
       router.replace("/sign-in");
+    },
+  });
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const create = useMutation({
+    mutationFn: createProject,
+    onSuccess: async () => {
+      setFormOpen(false);
+      setName("");
+      await queryClient.invalidateQueries({ queryKey: shellKeys.projects });
     },
   });
 
@@ -67,6 +79,30 @@ export function useShellController() {
       error: projects.error?.message ?? null,
       isStale: projects.isError && projects.data !== undefined,
       retry: () => void projects.refetch(),
+    },
+    newProject: {
+      open: formOpen,
+      name,
+      error: nameError ?? create.error?.message ?? null,
+      isSubmitting: create.isPending,
+      toggle: () => {
+        create.reset();
+        setNameError(null);
+        setFormOpen((open) => !open);
+      },
+      setName: (value: string) => {
+        setNameError(null);
+        setName(value);
+      },
+      submit: () => {
+        if (create.isPending) return;
+        const slug = slugFor(name);
+        if (slug === "") {
+          setNameError("Use at least one letter or number (a-z, 0-9).");
+          return;
+        }
+        create.mutate({ name: name.trim(), slug });
+      },
     },
     theme,
     toggleTheme,
