@@ -16,8 +16,11 @@ export class World {
     readonly prisma: PrismaService,
   ) {}
 
-  static async boot(): Promise<World> {
-    const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  /** `overrides` replaces ports to the outside world (token and fake). */
+  static async boot(overrides: [symbol, unknown][] = []): Promise<World> {
+    let builder = Test.createTestingModule({ imports: [AppModule] });
+    for (const [token, value] of overrides) builder = builder.overrideProvider(token).useValue(value);
+    const mod = await builder.compile();
     const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     app.useGlobalFilters(new ErrorFilter());
     await app.init();

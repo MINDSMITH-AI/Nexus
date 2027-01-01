@@ -21,7 +21,7 @@ Dependencies point inward: `presentation → application → domain`; `infrastru
 | `workspaces`    | Workspaces, projects, repository binding, project access.                      |
 | `execution`     | Work items, stages, jobs, runners, sandboxes, repair loop.                     |
 | `governance`    | Approvals (action-hash bound), risk tiers, budgets, emergency stop, audit log. |
-| `integrations`  | GitHub (and later Jira/Slack) adapters and webhooks.                           |
+| `integrations`  | GitHub (and later Jira/Slack) adapters and webhooks (ADR-0007).                |
 | `notifications` | Inbox, alerts.                                                                 |
 
 Contexts call each other only through application-level interfaces, domain events or `@nexus/contracts`.

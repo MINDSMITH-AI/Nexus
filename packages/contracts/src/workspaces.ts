@@ -40,3 +40,22 @@ export const CreateProjectRequest = z.strictObject({
   name: z.string().trim().min(1).max(120),
 });
 export type CreateProjectRequest = z.infer<typeof CreateProjectRequest>;
+
+/** GET /v1/repositories: what the linked GitHub installation can see. `account` is null until one is linked. */
+export const RepositoryList = z.strictObject({
+  account: z.string().nullable(),
+  items: z.array(
+    z.strictObject({
+      id: z.number().int(),
+      fullName: z.string(),
+      private: z.boolean(),
+      defaultBranch: z.string(),
+      projectId: z.uuid().nullable(),
+    }),
+  ),
+});
+export type RepositoryList = z.infer<typeof RepositoryList>;
+
+/** PUT /v1/projects/:id/repository. */
+export const BindRepositoryRequest = z.strictObject({ repositoryId: z.number().int().positive() });
+export type BindRepositoryRequest = z.infer<typeof BindRepositoryRequest>;

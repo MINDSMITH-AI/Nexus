@@ -11,6 +11,7 @@
     "test": "prisma generate && vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "github:link": "tsx src/link-github.ts",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma generate && tsx src/seed.ts",
     "test:unit": "vitest run --project unit"

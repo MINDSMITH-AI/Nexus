@@ -37,6 +37,7 @@ model Project {
 
   workspace Workspace  @relation(fields: [workspaceId], references: [id])
   workItems WorkItem[]
+  repository ProjectRepository?
 
   @@unique([workspaceId, slug])
   @@map("projects")
@@ -230,4 +231,26 @@ model Job {
   @@index([workspaceId, createdAt])
   @@index([state, createdAt])
   @@map("jobs")
+}
+
+model GithubInstallation {
+  workspaceId    String   @id @map("workspace_id") @db.Uuid
+  installationId BigInt   @unique @map("installation_id")
+  accountLogin   String   @map("account_login")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("github_installations")
+}
+
+model ProjectRepository {
+  projectId    String   @id @map("project_id") @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  repositoryId BigInt   @map("repository_id")
+  fullName     String   @map("full_name")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([workspaceId])
+  @@map("project_repositories")
 }
