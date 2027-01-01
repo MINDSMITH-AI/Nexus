@@ -49,3 +49,27 @@ export const DecideGateRequest = z.strictObject({
   decision: z.enum(["approve", "reject"]),
 });
 export type DecideGateRequest = z.infer<typeof DecideGateRequest>;
+
+export const RunState = z.enum(["queued", "running", "succeeded", "failed", "cancelled"]);
+export type RunState = z.infer<typeof RunState>;
+
+/** One job of an agent stage. */
+export const Run = z.strictObject({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  workItemId: z.uuid(),
+  kind: z.enum(["triage", "build", "verify"]),
+  argv: z.array(z.string()),
+  state: RunState,
+  error: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  finishedAt: z.iso.datetime().nullable(),
+});
+export type Run = z.infer<typeof Run>;
+
+export const RunList = z.strictObject({ items: z.array(Run) });
+export type RunList = z.infer<typeof RunList>;
+
+/** POST /v1/work-items/:id/runs. The same key returns the same run. */
+export const StartRunRequest = z.strictObject({ idempotencyKey: z.uuid() });
+export type StartRunRequest = z.infer<typeof StartRunRequest>;

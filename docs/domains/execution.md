@@ -17,4 +17,10 @@ HTTP: `POST /v1/work-items`, `GET /v1/work-items?projectId=`, `GET /v1/work-item
 
 A person passes a gate with `POST /v1/work-items/:id/gate` (`application/decide-gate.use-case.ts`): the decision is an approval, which is the recorded source of the move in `work_item_transitions` (append-only). For R1 and R2: intake and accept are the product owner's, plan and merge the tech lead's ("code owner" in the design has no role of its own), release the release owner's; R3 and R4 are the tech lead's at every gate; an admin may do all. An R4 merge is refused until a second approver can be recorded.
 
-Not here yet: moving out of Triage, Build and Verify (comes with the runner), policy passing gates, exposing history, jobs and the queue (#18), runner and sandbox ports (#19), the second approver for an R4 merge and the trust score that lets R2 merge by policy.
+## Runs
+
+A run is a typed job for an agent stage (triage, build, verify) with a fixed argv; the `jobs` table is the queue (`SELECT … FOR UPDATE SKIP LOCKED`, leased). `POST /v1/work-items/:id/runs` (admin, tech lead, product owner, developer) is idempotent on its key; one active run per item. The run's cap (US$1) is reserved before it starts and the measured cost settled after; a crashed run counts the whole cap. The runner's result moves the item; a failed verification returns it to Build. The emergency stop cancels queued and running jobs, and a cancelled job's result is ignored. `GET /v1/runs`, `POST /v1/runs/:id/cancel`.
+
+The only runner is a fake one (`NEXUS_RUNNER=fake`, refused in production). Without it jobs stay queued.
+
+Not here yet: a real runner and sandbox, policy passing gates, exposing history, the second approver for an R4 merge and the trust score that lets R2 merge by policy.
