@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchProjects, shellKeys, signOut } from "../api/projects.api";
+import { fetchMe, fetchProjects, shellKeys, signOut } from "../api/projects.api";
 import { isActive, NAV_ITEMS, navHref, titleFor } from "../model/nav";
 import { otherTheme, parseTheme, THEME_STORAGE_KEY, type Theme } from "../model/theme";
 
@@ -15,6 +15,9 @@ export function useShellController() {
     queryKey: shellKeys.projects,
     queryFn: ({ signal }) => fetchProjects(signal),
   });
+
+  // Only feeds the avatar: on failure it is simply not shown, and the projects query handles a 401.
+  const me = useQuery({ queryKey: shellKeys.me, queryFn: ({ signal }) => fetchMe(signal) });
 
   // The shell is the signed-in area: without a session the API answers 401 and the person belongs on /sign-in.
   const router = useRouter();
@@ -53,10 +56,11 @@ export function useShellController() {
   return {
     title: titleFor(pathname),
     nav: NAV_ITEMS.map((item) => ({
-      label: item.label,
+      ...item,
       href: navHref(item),
       active: isActive(pathname, item),
     })),
+    userName: me.data?.user.displayName ?? null,
     projects: {
       items: projects.data?.items.filter((p) => p.archivedAt === null) ?? [],
       isLoading: projects.isPending,

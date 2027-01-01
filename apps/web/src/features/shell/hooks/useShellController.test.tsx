@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchProjects, signOut } from "../api/projects.api";
+import { fetchMe, fetchProjects, signOut } from "../api/projects.api";
 import { THEME_STORAGE_KEY } from "../model/theme";
 import { useShellController } from "./useShellController";
 
@@ -21,7 +21,8 @@ vi.mock("@/shared/lib/http", () => ({
   },
 }));
 vi.mock("../api/projects.api", () => ({
-  shellKeys: { projects: ["p"] },
+  shellKeys: { projects: ["p"], me: ["me"] },
+  fetchMe: vi.fn(),
   fetchProjects: vi.fn(),
   signOut: vi.fn(),
 }));
@@ -38,12 +39,27 @@ describe("useShellController", () => {
     localStorage.clear();
     delete document.documentElement.dataset["theme"];
     vi.mocked(fetchProjects).mockResolvedValue({ items: [] });
+    vi.mocked(fetchMe).mockReset().mockRejectedValue(new Error("unused"));
   });
 
   it("derives title and active nav from the path", () => {
     const { result } = renderHook(() => useShellController(), { wrapper });
     expect(result.current.title).toBe("Work items");
     expect(result.current.nav.filter((n) => n.active).map((n) => n.label)).toEqual(["Work items"]);
+  });
+
+  it("exposes the signed-in person's name once known", async () => {
+    vi.mocked(fetchMe).mockResolvedValue({
+      user: { id: "u", email: "a@example.test", displayName: "Alfred Paul" },
+      workspaceId: "w",
+      roles: ["admin"],
+      sessionExpiresAt: "2027-01-02T00:00:00.000Z",
+    });
+    const { result } = renderHook(() => useShellController(), { wrapper });
+    expect(result.current.userName).toBeNull();
+    await waitFor(() => {
+      expect(result.current.userName).toBe("Alfred Paul");
+    });
   });
 
   it("adopts the pre-paint theme, then persists and applies a toggle", () => {
