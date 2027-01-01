@@ -73,6 +73,19 @@ export function WorkItemDetail(c: WorkItemController) {
           </div>
         </Card>
       )}
+      {c.run && (
+        <Card className="wi-pad">
+          {c.run.error && <p role="alert">{c.run.error}</p>}
+          <Button variant="primary" disabled={c.run.isStarting} onClick={c.run.start}>
+            {c.run.label}
+          </Button>
+          {c.run.isQueued && (
+            <p role="status" className="nx-muted">
+              Run queued. <Link href="/runs">See runs</Link>
+            </p>
+          )}
+        </Card>
+      )}
       <Card>
         <h2 className="wi-pad wi-h2">Stages</h2>
         <ol className="wi-line">

@@ -1,0 +1,24 @@
+.rn-view {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1480px;
+}
+.rn-view h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.rn-pad {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  margin: 0;
+}
+.rn-error {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--bad);
+}
