@@ -17,7 +17,7 @@ Nexus is a multi-tenant software factory: work items move through governed stage
 ## 2. Contracts and validation
 
 - Every request, response, event and job payload is a Zod schema in `packages/contracts`, shared by api, web and worker. Types are inferred from schemas; no hand-written duplicate types.
-- Validate at every trust boundary (HTTP, queue, webhook, file, env). Unknown fields are rejected (`strictObject`). Config is validated at boot and the process fails fast.
+- Validate at every trust boundary (HTTP, queue, webhook, file, env). Unknown fields are rejected (`strictObject`); the one exception is a payload whose sender owns its shape (a vendor webhook or API response), after its signature or TLS origin is verified: read only the declared fields and drop the rest. Config is validated at boot and the process fails fast.
 
 ## 3. Frontend (`apps/web`, Next.js + TanStack)
 
