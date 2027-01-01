@@ -1,0 +1,31 @@
+.rp-view {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1480px;
+}
+.rp-view h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.rp-pad {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  margin: 0;
+}
+.rp-mono {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+}
+.rp-view select {
+  min-height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
