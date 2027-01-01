@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, NAV_ITEMS } from "./nav";
+import { initials, NAV_ITEMS, slugFor } from "./nav";
 
 describe("nav", () => {
   it("groups destinations in the design's order", () => {
@@ -27,5 +27,16 @@ describe("initials", () => {
     ["", "?"],
   ])("%j -> %s", (name, expected) => {
     expect(initials(name)).toBe(expected);
+  });
+});
+
+describe("slugFor", () => {
+  it.each([
+    ["Commerce Platform", "commerce-platform"],
+    ["  Café & Crème!  ", "cafe-creme"],
+    ["日本", ""],
+    [`${"a".repeat(62)} b`, "a".repeat(62)],
+  ])("%j -> %j", (name, expected) => {
+    expect(slugFor(name)).toBe(expected);
   });
 });

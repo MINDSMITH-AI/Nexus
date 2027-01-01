@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/shared/lib/http";
-import { fetchMe, fetchProjects, signOut } from "../api/projects.api";
+import { createProject, fetchMe, fetchProjects, signOut } from "../api/projects.api";
 import { THEME_STORAGE_KEY } from "../model/theme";
 import { useShellController } from "./useShellController";
 
@@ -23,6 +23,7 @@ vi.mock("@/shared/lib/http", () => ({
 vi.mock("../api/projects.api", () => ({
   shellKeys: { projects: ["p"], me: ["me"] },
   fetchMe: vi.fn(),
+  createProject: vi.fn(),
   fetchProjects: vi.fn(),
   signOut: vi.fn(),
 }));
@@ -60,6 +61,41 @@ describe("useShellController", () => {
     await waitFor(() => {
       expect(result.current.userName).toBe("Alfred Paul");
     });
+  });
+
+  it("creates a project with a slug from its name, then closes the form", async () => {
+    vi.mocked(createProject).mockReset().mockResolvedValue({
+      id: "p",
+      workspaceId: "w",
+      slug: "billing-api",
+      name: "Billing API",
+      archivedAt: null,
+      createdAt: "2027-01-01T00:00:00.000Z",
+    });
+    const { result } = renderHook(() => useShellController(), { wrapper });
+    act(() => {
+      result.current.newProject.toggle();
+    });
+    act(() => {
+      result.current.newProject.setName("  Billing API ");
+    });
+    act(() => {
+      result.current.newProject.submit();
+    });
+    await waitFor(() => {
+      expect(result.current.newProject.open).toBe(false);
+    });
+    expect(vi.mocked(createProject).mock.calls[0]?.[0]).toEqual({ name: "Billing API", slug: "billing-api" });
+  });
+
+  it("refuses a name with nothing to make a slug from", () => {
+    vi.mocked(createProject).mockReset();
+    const { result } = renderHook(() => useShellController(), { wrapper });
+    act(() => {
+      result.current.newProject.submit();
+    });
+    expect(result.current.newProject.error).toMatch(/letter or number/);
+    expect(createProject).not.toHaveBeenCalled();
   });
 
   it("adopts the pre-paint theme, then persists and applies a toggle", () => {

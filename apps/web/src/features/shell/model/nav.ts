@@ -91,3 +91,14 @@ export const initials = (name: string) => {
   const picked = words.length > 1 ? [words[0], words.at(-1)] : words;
   return picked.map((w) => w?.charAt(0).toUpperCase()).join("") || "?";
 };
+
+/** The URL-safe slug the API requires; empty when the name has no a-z or 0-9. */
+export const slugFor = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-/, "")
+    .slice(0, 63)
+    .replace(/-$/, "");

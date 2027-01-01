@@ -18,6 +18,50 @@ function Icon({ path }: { path: string }) {
   );
 }
 
+function NewProject({ form }: { form: ShellController["newProject"] }) {
+  if (!form.open)
+    return (
+      <button type="button" className="shell-item" onClick={form.toggle}>
+        <Icon path="M8 3v10M3 8h10" />
+        New project
+      </button>
+    );
+  return (
+    <form
+      className="shell-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        form.submit();
+      }}
+    >
+      <label htmlFor="shell-project-name">Project name</label>
+      <input
+        id="shell-project-name"
+        autoFocus
+        maxLength={120}
+        value={form.name}
+        onChange={(e) => {
+          form.setName(e.target.value);
+        }}
+        {...(form.error ? { "aria-invalid": true, "aria-describedby": "shell-project-error" } : {})}
+      />
+      {form.error && (
+        <p id="shell-project-error" role="alert" className="shell-note">
+          {form.error}
+        </p>
+      )}
+      <div className="shell-form-actions">
+        <button type="submit" className="shell-retry" disabled={form.isSubmitting}>
+          {form.isSubmitting ? "Creating…" : "Create"}
+        </button>
+        <button type="button" className="shell-retry" onClick={form.toggle}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** One list per sidebar heading, keeping the items' order. */
 function NavList({ nav }: { nav: ShellController["nav"] }) {
   const groups = [...new Set(nav.map((item) => item.group))];
@@ -82,7 +126,17 @@ function ProjectsSection({ projects }: { projects: ShellController["projects"] }
   );
 }
 
-export function AppShell({ title, nav, userName, projects, theme, toggleTheme, signOut, children }: Props) {
+export function AppShell({
+  title,
+  nav,
+  userName,
+  projects,
+  newProject,
+  theme,
+  toggleTheme,
+  signOut,
+  children,
+}: Props) {
   return (
     <div className="shell">
       <a href="#main" className="shell-skip">
@@ -103,6 +157,7 @@ export function AppShell({ title, nav, userName, projects, theme, toggleTheme, s
             Projects
           </h2>
           <ProjectsSection projects={projects} />
+          <NewProject form={newProject} />
         </section>
         <div className="shell-foot">
           {signOut.error && (
