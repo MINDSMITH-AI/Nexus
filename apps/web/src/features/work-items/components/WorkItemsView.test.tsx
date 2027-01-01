@@ -126,6 +126,7 @@ const gate = { label: "Approve Plan", canReject: false, isDeciding: false, error
 
 const detail: WorkItemController = {
   gate: null,
+  run: null,
   item: row,
   line: stageLine("plan"),
   isLoading: false,
@@ -160,6 +161,18 @@ describe("WorkItemDetail", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Not yours.");
     rerender(<WorkItemDetail {...detail} gate={null} />);
     expect(screen.queryByRole("button", { name: /Approve/ })).not.toBeInTheDocument();
+  });
+
+  it("starts a run at an agent stage and says it was queued", async () => {
+    const start = vi.fn();
+    const run = { label: "Run Build", isStarting: false, isQueued: false, error: null, start };
+    const { rerender } = render(<WorkItemDetail {...detail} run={run} />);
+    await userEvent.click(screen.getByRole("button", { name: "Run Build" }));
+    expect(start).toHaveBeenCalledOnce();
+    rerender(<WorkItemDetail {...detail} run={{ ...run, isQueued: true }} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Run queued");
+    rerender(<WorkItemDetail {...detail} run={{ ...run, error: "Emergency stop is engaged." }} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Emergency stop");
   });
 
   it("explains a work item that is not there", () => {
