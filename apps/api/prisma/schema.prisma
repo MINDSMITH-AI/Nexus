@@ -254,3 +254,12 @@ model ProjectRepository {
   @@index([workspaceId])
   @@map("project_repositories")
 }
+
+model GithubDelivery {
+  deliveryId     String   @id @map("delivery_id")
+  event          String
+  installationId BigInt?  @map("installation_id")
+  receivedAt     DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  @@map("github_deliveries")
+}

@@ -10,9 +10,13 @@ import { ErrorFilter } from "./shared/http/error.filter.js";
 
 async function bootstrap(): Promise<void> {
   const env = loadEnv();
+  // Webhook signatures are computed over the exact bytes received.
+  const options = { rawBody: true };
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({ genReqId: () => randomUUID(), requestIdHeader: false, bodyLimit: 1024 * 1024 }),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Nest types its options bag as a class
+    options,
   );
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();

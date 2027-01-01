@@ -10,6 +10,8 @@ const Env = z
     GITHUB_APP_ID: z.string().min(1).optional(),
     /** Path to the App private key, mode 0600. */
     GITHUB_APP_PRIVATE_KEY_FILE: z.string().min(1).optional(),
+    /** Path to the webhook secret, mode 0600. */
+    GITHUB_WEBHOOK_SECRET_FILE: z.string().min(1).optional(),
     /** `fake`: development only, jobs "run" without a sandbox or model. Unset: jobs stay queued. */
     NEXUS_RUNNER: z.enum(["fake"]).optional(),
   })
@@ -43,4 +45,12 @@ export function loadGitHubApp(source: NodeJS.ProcessEnv = process.env) {
   if (!appId || !keyFile)
     throw new Error("Invalid configuration: set both GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY_FILE");
   return { appId, privateKey: readSecretFile(keyFile) };
+}
+
+export function loadWebhookSecret(source: NodeJS.ProcessEnv = process.env): string | null {
+  const file = loadEnv(source).GITHUB_WEBHOOK_SECRET_FILE;
+  if (!file) return null;
+  const secret = readSecretFile(file);
+  if (!secret) throw new Error(`Invalid configuration: ${file} is empty`);
+  return secret;
 }

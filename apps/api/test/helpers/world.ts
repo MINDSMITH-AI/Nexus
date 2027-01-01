@@ -21,7 +21,9 @@ export class World {
     let builder = Test.createTestingModule({ imports: [AppModule] });
     for (const [token, value] of overrides) builder = builder.overrideProvider(token).useValue(value);
     const mod = await builder.compile();
-    const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    const options = { rawBody: true };
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Nest types its options bag as a class
+    const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), options);
     app.useGlobalFilters(new ErrorFilter());
     await app.init();
     await app.getHttpAdapter().getInstance().ready();

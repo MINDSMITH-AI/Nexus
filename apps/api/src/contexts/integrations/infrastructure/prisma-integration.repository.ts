@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../shared/infrastructure/prisma/prisma.service.js";
-import type { Binding, Installation, IntegrationRepository } from "../domain/ports.js";
+import type { Binding, Delivery, Installation, IntegrationRepository } from "../domain/ports.js";
 
 @Injectable()
 export class PrismaIntegrationRepository implements IntegrationRepository {
@@ -37,5 +37,18 @@ export class PrismaIntegrationRepository implements IntegrationRepository {
       create: { projectId, ...b },
       update: { repositoryId: b.repositoryId, fullName: b.fullName },
     });
+  }
+
+  async workspaceOfInstallation(installationId: number): Promise<string | null> {
+    const row = await this.prisma.client.githubInstallation.findUnique({ where: { installationId } });
+    return row?.workspaceId ?? null;
+  }
+
+  async insertDelivery(delivery: Delivery): Promise<boolean> {
+    const { count } = await this.prisma.client.githubDelivery.createMany({
+      data: [delivery],
+      skipDuplicates: true,
+    });
+    return count === 1;
   }
 }
