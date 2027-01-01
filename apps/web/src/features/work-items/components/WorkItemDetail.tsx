@@ -47,6 +47,32 @@ export function WorkItemDetail(c: WorkItemController) {
           Showing what we last loaded. {c.error}
         </p>
       )}
+      {c.gate && (
+        <Card className="wi-pad">
+          {c.gate.error && <p role="alert">{c.gate.error}</p>}
+          <div className="wi-acts">
+            <Button
+              variant="primary"
+              disabled={c.gate.isDeciding}
+              onClick={() => {
+                c.gate?.decide("approve");
+              }}
+            >
+              {c.gate.label}
+            </Button>
+            {c.gate.canReject && (
+              <Button
+                disabled={c.gate.isDeciding}
+                onClick={() => {
+                  c.gate?.decide("reject");
+                }}
+              >
+                Send back to Build
+              </Button>
+            )}
+          </div>
+        </Card>
+      )}
       <Card>
         <h2 className="wi-pad wi-h2">Stages</h2>
         <ol className="wi-line">

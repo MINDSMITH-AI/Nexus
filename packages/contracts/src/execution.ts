@@ -39,3 +39,13 @@ export type CreateWorkItemRequest = z.infer<typeof CreateWorkItemRequest>;
 
 export const ListWorkItemsQuery = z.strictObject({ projectId: z.uuid().optional() });
 export type ListWorkItemsQuery = z.infer<typeof ListWorkItemsQuery>;
+
+/**
+ * POST /v1/work-items/:id/gate. `stage` is the one the person was shown; if the item has moved, the decision is
+ * refused. Only acceptance can be rejected (back to build).
+ */
+export const DecideGateRequest = z.strictObject({
+  stage: Stage,
+  decision: z.enum(["approve", "reject"]),
+});
+export type DecideGateRequest = z.infer<typeof DecideGateRequest>;

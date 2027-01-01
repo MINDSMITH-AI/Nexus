@@ -28,6 +28,10 @@ The Factory design (Settings, People) names seven roles and what each may do. Th
 
 Reading the audit log (`audit.read`, `GET /v1/audit`) is for admins and tech leads only.
 
+## Work item gates (2027-01-01)
+
+The narrowing announced below, for work item gates: R1 and R2 gates need the gate owner's permission (`gate.*`); developers and platform owners have none. R3 and R4 stay with tech lead and admin.
+
 ## Consequences
 
 - Approvals do not yet carry a kind (plan, acceptance, release, permission prompt), so the four deciding roles below tech lead can each decide any R1 or R2 approval. When gates arrive with the execution context, each kind gets its own permission and this table narrows; it must not widen without a new ADR.

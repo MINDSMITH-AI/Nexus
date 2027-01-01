@@ -185,8 +185,25 @@ model WorkItem {
   stage       String
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  project Project @relation(fields: [projectId], references: [id])
+  project     Project              @relation(fields: [projectId], references: [id])
+  transitions WorkItemTransition[]
 
   @@index([workspaceId, projectId, createdAt])
   @@map("work_items")
+}
+
+model WorkItemTransition {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  workItemId  String   @map("work_item_id") @db.Uuid
+  fromStage   String   @map("from_stage")
+  toStage     String   @map("to_stage")
+  sourceKind  String   @map("source_kind")
+  sourceId    String   @map("source_id")
+  at          DateTime @db.Timestamptz(6)
+
+  workItem WorkItem @relation(fields: [workItemId], references: [id])
+
+  @@index([workItemId, at])
+  @@map("work_item_transitions")
 }

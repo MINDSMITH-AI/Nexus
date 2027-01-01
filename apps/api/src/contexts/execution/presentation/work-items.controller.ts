@@ -1,6 +1,18 @@
-import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import {
   CreateWorkItemRequest,
+  DecideGateRequest,
   ListWorkItemsQuery,
   type WorkItem as WorkItemDto,
   type WorkItemList,
@@ -9,6 +21,7 @@ import type { CallContext } from "../../../shared/domain/principal.js";
 import { CurrentCall } from "../../../shared/http/current-call.decorator.js";
 import { PrincipalGuard } from "../../../shared/http/principal.guard.js";
 import { ZodValidationPipe } from "../../../shared/http/zod-validation.pipe.js";
+import { DecideGateUseCase } from "../application/decide-gate.use-case.js";
 import {
   CreateWorkItemUseCase,
   GetWorkItemUseCase,
@@ -33,6 +46,7 @@ export class WorkItemsController {
     @Inject(CreateWorkItemUseCase) private readonly create: CreateWorkItemUseCase,
     @Inject(ListWorkItemsUseCase) private readonly list: ListWorkItemsUseCase,
     @Inject(GetWorkItemUseCase) private readonly getOne: GetWorkItemUseCase,
+    @Inject(DecideGateUseCase) private readonly decideGate: DecideGateUseCase,
   ) {}
 
   @Get()
@@ -49,6 +63,16 @@ export class WorkItemsController {
     @Body(new ZodValidationPipe(CreateWorkItemRequest)) body: CreateWorkItemRequest,
   ): Promise<WorkItemDto> {
     return toDto(await this.create.execute(ctx, body));
+  }
+
+  @Post(":id/gate")
+  @HttpCode(200)
+  async gate(
+    @CurrentCall() ctx: CallContext,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body(new ZodValidationPipe(DecideGateRequest)) body: DecideGateRequest,
+  ): Promise<WorkItemDto> {
+    return toDto(await this.decideGate.execute(ctx, { workItemId: id, ...body }));
   }
 
   @Get(":id")
